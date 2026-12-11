@@ -1,7 +1,9 @@
 export const APP_NAME = "Capi";
 export const APP_TAGLINE = "Gestão de Estética";
 export const APP_DESCRIPTION =
-  "Capi Gestão de Estética — pacientes, agenda e faturamento.";
+  "Mais tempo para cuidar. Organize agenda, pacientes e financeiro do seu estúdio de estética — com a calma da Capi.";
+export const APP_SHARE_TITLE = "capi. · Gestão de Estética";
+export const APP_OG_IMAGE = "/brand/capi-wave-cutout.png";
 
 export const NAV_ITEMS = [
   { href: "/inicio", label: "Início", icon: "home" },

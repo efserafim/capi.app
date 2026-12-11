@@ -5,9 +5,14 @@ import { LandingPage } from "@/features/marketing/landing-page";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Capi · Gestão de Estética",
+  title: "capi. · Gestão de Estética",
   description:
-    "Organize agendamentos, fichas de pacientes e recebimentos em um só lugar — com a calma da Capi.",
+    "Mais tempo para cuidar. Organize agenda, pacientes e financeiro do seu estúdio de estética — com a calma da Capi.",
+  openGraph: {
+    title: "capi. · Gestão de Estética",
+    description:
+      "Mais tempo para cuidar. Organize agenda, pacientes e financeiro do seu estúdio — com a calma da Capi.",
+  },
 };
 
 export default async function HomePage() {

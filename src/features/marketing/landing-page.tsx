@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -10,6 +9,7 @@ import {
 import { BrandLockup, Wordmark } from "@/components/brand/lion-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DashboardPreview } from "@/features/marketing/dashboard-preview";
+import { HeroBrand } from "@/features/marketing/hero-brand";
 
 const NAV_LINKS = [
   { href: "#recursos", label: "Recursos" },
@@ -165,26 +165,8 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="animate-soft-scale animate-delay-2 relative mx-auto flex w-full max-w-sm flex-col items-center lg:max-w-none">
-                <div className="login-float relative flex h-56 w-56 items-center justify-center sm:h-72 sm:w-72 lg:h-80 lg:w-80">
-                  <div
-                    aria-hidden
-                    className="absolute -inset-5 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--brand-100)_50%,transparent)_0%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(240,213,206,0.12)_0%,transparent_70%)]"
-                  />
-                  <Image
-                    src="/brand/capi-wave.jpg"
-                    alt="Capivara da Capi acenando"
-                    width={320}
-                    height={320}
-                    priority
-                    sizes="(max-width: 640px) 224px, 320px"
-                    className="relative z-10 h-full w-full rounded-full object-cover object-center shadow-card ring-[5px] ring-brand-100 dark:ring-brand-200/40"
-                  />
-                </div>
-
-                <p className="mt-5 text-center text-[11px] font-medium tracking-[0.18em] text-ink-400 uppercase">
-                  Um lembrete para ir com calma
-                </p>
+              <div className="flex justify-center lg:justify-end">
+                <HeroBrand />
               </div>
             </div>
           </div>

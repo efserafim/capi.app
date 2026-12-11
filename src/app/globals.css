@@ -322,6 +322,22 @@ body {
   animation: arrow-nudge 0.7s ease-in-out infinite;
 }
 
+@keyframes hero-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.hero-glow {
+  animation: hero-glow 4.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-soft-rise,
   .animate-soft-fade,
@@ -329,6 +345,7 @@ body {
   .animate-soft-pulse,
   .login-float,
   .login-rise,
+  .hero-glow,
   .group\/cta:hover .cta-arrow {
     animation: none;
     will-change: auto;
