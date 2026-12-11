@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { canUseApp, ensureAccessProfile } from "@/features/admin/access";
 import { LandingPage } from "@/features/marketing/landing-page";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,7 +17,11 @@ export default async function HomePage() {
   } = await supabase.auth.getUser();
 
   if (user) {
-    redirect("/inicio");
+    const profile = await ensureAccessProfile(user.id, user.email);
+    // Conta pendente/bloqueada pode ver o site; só quem já usa o painel vai pro app
+    if (canUseApp(profile)) {
+      redirect(profile.role === "admin" ? "/admin" : "/inicio");
+    }
   }
 
   return <LandingPage />;
