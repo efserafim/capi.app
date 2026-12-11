@@ -45,7 +45,7 @@ const FAQS = [
   {
     question: "Como personalizo o PDF dos termos?",
     answer:
-      "Em Configurações → Termos, importe o PDF do procedimento e dê um nome. Uso de imagem e LGPD continuam editáveis em texto. Nome, telefone e logo do estúdio entram nos PDFs gerados a partir de texto.",
+      "Em Configurações → Termos, importe o PDF do procedimento e dê um nome. Depois abra o modelo e clique no campo de assinatura no PDF (ou o app detecta sozinho se o campo tiver nome como “assinatura”). Uso de imagem e LGPD continuam em texto.",
   },
   {
     question: "Criei a conta e não consigo entrar no painel",

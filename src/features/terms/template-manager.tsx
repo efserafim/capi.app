@@ -9,6 +9,10 @@ import {
   type TermActionState,
 } from "@/features/terms/actions";
 import type { TermTemplateWithUrl } from "@/features/terms/queries";
+import {
+  SignaturePlacementPicker,
+  type PlacementValue,
+} from "@/features/terms/signature-placement-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +20,26 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 const initialState: TermActionState = {};
+
+function placementFromTemplate(
+  template: TermTemplateWithUrl | null,
+): PlacementValue | null {
+  if (
+    !template ||
+    template.signature_page == null ||
+    template.signature_x == null ||
+    template.signature_y == null ||
+    template.signature_w == null
+  ) {
+    return null;
+  }
+  return {
+    page: template.signature_page,
+    x: template.signature_x,
+    y: template.signature_y,
+    w: template.signature_w,
+  };
+}
 
 const TYPE_LABEL = {
   consent: "Procedimento",
@@ -41,6 +65,9 @@ export function TemplateManager({
   );
   const [editingPdf, setEditingPdf] = useState<TermTemplateWithUrl | null>(
     pdfTemplates[0] ?? null,
+  );
+  const [placement, setPlacement] = useState<PlacementValue | null>(
+    placementFromTemplate(pdfTemplates[0] ?? null),
   );
 
   const [textState, textAction, textPending] = useActionState(
@@ -81,6 +108,7 @@ export function TemplateManager({
             onClick={() => {
               setMode("pdf-new");
               setEditingPdf(null);
+              setPlacement(null);
             }}
           >
             <FilePlus2 className="h-4 w-4" />
@@ -97,6 +125,7 @@ export function TemplateManager({
                 onClick={() => {
                   setMode("pdf-edit");
                   setEditingPdf(template);
+                  setPlacement(placementFromTemplate(template));
                 }}
                 className={`rounded-full px-3 py-2 text-sm font-medium ${
                   mode === "pdf-edit" && editingPdf?.id === template.id
@@ -119,6 +148,14 @@ export function TemplateManager({
           <form action={pdfAction} className="space-y-4 border-t border-ink-100 pt-4">
             {mode === "pdf-edit" && editingPdf ? (
               <input type="hidden" name="id" value={editingPdf.id} />
+            ) : null}
+            {placement ? (
+              <>
+                <input type="hidden" name="signature_page" value={placement.page} />
+                <input type="hidden" name="signature_x" value={placement.x} />
+                <input type="hidden" name="signature_y" value={placement.y} />
+                <input type="hidden" name="signature_w" value={placement.w} />
+              </>
             ) : null}
             <Input
               name="title"
@@ -151,6 +188,21 @@ export function TemplateManager({
                 </a>
               ) : null}
             </div>
+
+            {mode === "pdf-edit" && editingPdf?.pdfUrl ? (
+              <SignaturePlacementPicker
+                key={`place-${editingPdf.id}`}
+                pdfUrl={editingPdf.pdfUrl}
+                value={placement}
+                onChange={setPlacement}
+              />
+            ) : (
+              <p className="text-sm text-ink-500">
+                Depois de criar o termo, abra-o na lista e clique no campo de
+                assinatura dentro do PDF.
+              </p>
+            )}
+
             <label className="flex min-h-12 items-center gap-3 text-sm font-medium">
               <input
                 type="checkbox"

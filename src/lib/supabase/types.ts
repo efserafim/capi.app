@@ -328,6 +328,10 @@ export type Database = {
           body: string | null;
           source: TermSource;
           pdf_path: string | null;
+          signature_page: number | null;
+          signature_x: number | null;
+          signature_y: number | null;
+          signature_w: number | null;
           active: boolean;
           created_at: string;
           updated_at: string;
@@ -340,6 +344,10 @@ export type Database = {
           body?: string | null;
           source?: TermSource;
           pdf_path?: string | null;
+          signature_page?: number | null;
+          signature_x?: number | null;
+          signature_y?: number | null;
+          signature_w?: number | null;
           active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -352,6 +360,10 @@ export type Database = {
           body?: string | null;
           source?: TermSource;
           pdf_path?: string | null;
+          signature_page?: number | null;
+          signature_x?: number | null;
+          signature_y?: number | null;
+          signature_w?: number | null;
           active?: boolean;
           created_at?: string;
           updated_at?: string;

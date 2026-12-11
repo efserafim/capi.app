@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/features/patients/auth";
-import { mergeSignatureOntoPdf } from "@/features/terms/merge-signed-pdf";
+import {
+  detectSignaturePlacementFromPdf,
+  mergeSignatureOntoPdf,
+  type SignaturePlacement,
+} from "@/features/terms/merge-signed-pdf";
 import {
   downloadStorageBytes,
   fillTermBody,
@@ -42,6 +46,45 @@ function isPdfFile(file: File) {
     file.type === "application/pdf" ||
     file.name.toLowerCase().endsWith(".pdf")
   );
+}
+
+function readPlacementFromForm(formData: FormData): SignaturePlacement | null {
+  const page = Number(formData.get("signature_page"));
+  const x = Number(formData.get("signature_x"));
+  const y = Number(formData.get("signature_y"));
+  const w = Number(formData.get("signature_w"));
+  if (
+    !Number.isFinite(page) ||
+    page < 1 ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(w)
+  ) {
+    return null;
+  }
+  return {
+    page: Math.floor(page),
+    x: Math.min(1, Math.max(0, x)),
+    y: Math.min(1, Math.max(0, y)),
+    w: Math.min(1, Math.max(0.1, w)),
+  };
+}
+
+function placementColumns(placement: SignaturePlacement | null) {
+  if (!placement) {
+    return {
+      signature_page: null as number | null,
+      signature_x: null as number | null,
+      signature_y: null as number | null,
+      signature_w: null as number | null,
+    };
+  }
+  return {
+    signature_page: placement.page,
+    signature_x: placement.x,
+    signature_y: placement.y,
+    signature_w: placement.w,
+  };
 }
 
 export async function saveTermTemplate(
@@ -129,6 +172,8 @@ export async function saveProcedurePdfTemplate(
 
   const { supabase, user } = await requireUser();
 
+  const formPlacement = readPlacementFromForm(formData);
+
   if (!id) {
     if (!(file instanceof File) || file.size === 0) {
       return { error: "Selecione o PDF do termo de procedimento." };
@@ -140,6 +185,10 @@ export async function saveProcedurePdfTemplate(
       return { error: "O PDF deve ter no máximo 10 MB." };
     }
 
+    const fileBytes = new Uint8Array(await file.arrayBuffer());
+    const detected =
+      formPlacement ?? (await detectSignaturePlacementFromPdf(fileBytes));
+
     const { data: created, error } = await supabase
       .from("term_templates")
       .insert({
@@ -149,6 +198,7 @@ export async function saveProcedurePdfTemplate(
         body: null,
         source: "pdf",
         active,
+        ...placementColumns(detected),
       })
       .select("id")
       .single();
@@ -177,7 +227,11 @@ export async function saveProcedurePdfTemplate(
 
     revalidatePath("/configuracoes/termos");
     revalidatePath("/pacientes");
-    return { success: "Termo de procedimento criado." };
+    return {
+      success: detected
+        ? "Termo criado. Local da assinatura detectado/salvo."
+        : "Termo criado. Abra-o e clique no local da assinatura no PDF.",
+    };
   }
 
   const { data: existing } = await supabase
@@ -193,6 +247,8 @@ export async function saveProcedurePdfTemplate(
   }
 
   let pdfPath = existing.pdf_path;
+  let detected = formPlacement;
+
   if (file instanceof File && file.size > 0) {
     if (!isPdfFile(file)) {
       return { error: "Envie apenas arquivo PDF." };
@@ -204,6 +260,10 @@ export async function saveProcedurePdfTemplate(
     try {
       await uploadPatientMedia(supabase, path, file, "application/pdf");
       pdfPath = path;
+      if (!detected) {
+        const fileBytes = new Uint8Array(await file.arrayBuffer());
+        detected = await detectSignaturePlacementFromPdf(fileBytes);
+      }
     } catch {
       return { error: "Falha ao enviar o PDF. Tente de novo." };
     }
@@ -222,6 +282,7 @@ export async function saveProcedurePdfTemplate(
       type: "consent",
       source: "pdf",
       body: null,
+      ...(detected ? placementColumns(detected) : {}),
     })
     .eq("user_id", user.id)
     .eq("id", id);
@@ -325,9 +386,23 @@ export async function signPatientTerm(
     }
 
     try {
+      const placement =
+        template.signature_page != null &&
+        template.signature_x != null &&
+        template.signature_y != null &&
+        template.signature_w != null
+          ? {
+              page: template.signature_page,
+              x: template.signature_x,
+              y: template.signature_y,
+              w: template.signature_w,
+            }
+          : null;
+
       const merged = await mergeSignatureOntoPdf(templateBytes, signatureBytes, {
         title: template.title,
         signedAtLabel: `Assinado em ${formatDateTime(signedAt)}`,
+        placement,
       });
       signedPdfPath = `${user.id}/${patientId}/terms/${term.id}.pdf`;
       await uploadPatientMedia(
