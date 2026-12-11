@@ -5,13 +5,20 @@ import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
 import { formatDateTime } from "@/lib/utils/datetime";
 import { formatPhoneDisplay } from "@/lib/utils/phone";
 
-const INK = [44, 33, 24] as const;
-const MUTED = [125, 106, 101] as const;
-const WINE = [143, 61, 86] as const;
-const PAPER = [246, 243, 242] as const;
-const LINE = [226, 212, 209] as const;
+/** Paleta Lion Care — areia, cacau, blush, terracota */
+const CACAU = [58, 42, 36] as const;
+const MUTED = [122, 100, 92] as const;
+const TERRACOTA = [163, 78, 64] as const;
+const BLUSH = [240, 213, 206] as const;
+const AREIA = [243, 235, 230] as const;
+const CREAM = [252, 248, 245] as const;
+const LINE = [224, 208, 200] as const;
+const WHITE = [255, 255, 255] as const;
 
-const MARGIN = 48;
+const MARGIN_X = 52;
+const MARGIN_TOP = 44;
+const HEADER_H = 92;
+const FOOTER_SAFE = 56;
 
 export async function downloadTermPdf(input: {
   title: string;
@@ -26,12 +33,13 @@ export async function downloadTermPdf(input: {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const contentWidth = pageWidth - MARGIN * 2;
-  const contentBottom = pageHeight - 64;
+  const contentWidth = pageWidth - MARGIN_X * 2;
+  const contentBottom = pageHeight - FOOTER_SAFE;
   const studioName = input.clinicName?.trim() || APP_NAME;
   const studioPhone = input.clinicPhone
     ? formatPhoneDisplay(input.clinicPhone)
     : "";
+  const tagline = input.clinicName?.trim() ? APP_TAGLINE : "Gestão de Estética";
 
   let logo: string | null = null;
   try {
@@ -41,42 +49,73 @@ export async function downloadTermPdf(input: {
   }
 
   const paintChrome = () => {
-    doc.setFillColor(255, 250, 248);
-    doc.rect(0, 0, pageWidth, 78, "F");
-    doc.setFillColor(...WINE);
-    doc.rect(0, 78, pageWidth, 3, "F");
+    doc.setFillColor(...CREAM);
+    doc.rect(0, 0, pageWidth, pageHeight, "F");
+
+    doc.setFillColor(...AREIA);
+    doc.rect(0, 0, pageWidth, HEADER_H, "F");
+
+    doc.setFillColor(...TERRACOTA);
+    doc.rect(0, HEADER_H, pageWidth, 2.5, "F");
+
+    doc.setFillColor(...BLUSH);
+    doc.rect(0, 0, 6, pageHeight, "F");
 
     if (logo) {
-      doc.addImage(logo, "PNG", MARGIN, 14, 50, 50);
+      doc.setFillColor(...WHITE);
+      doc.roundedRect(MARGIN_X, MARGIN_TOP - 2, 46, 46, 10, 10, "F");
+      doc.addImage(logo, "PNG", MARGIN_X + 3, MARGIN_TOP + 1, 40, 40);
     }
 
-    const textX = logo ? MARGIN + 62 : MARGIN;
-    doc.setTextColor(...WINE);
+    const textX = logo ? MARGIN_X + 58 : MARGIN_X;
+    doc.setTextColor(...CACAU);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(16);
-    doc.text(studioName, textX, 36);
+    doc.setFontSize(15);
+    doc.text(studioName, textX, MARGIN_TOP + 16);
+
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.setTextColor(...INK);
-    doc.text(
-      input.clinicName?.trim() ? APP_TAGLINE : "Gestão de Estética",
-      textX,
-      52,
-    );
+    doc.setFontSize(9);
+    doc.setTextColor(...MUTED);
+    doc.text(tagline, textX, MARGIN_TOP + 32);
 
     doc.setFontSize(8);
+    doc.setTextColor(...TERRACOTA);
+    doc.setFont("helvetica", "bold");
+    doc.text("TERMO ASSINADO", pageWidth - MARGIN_X, MARGIN_TOP + 14, {
+      align: "right",
+    });
+    doc.setFont("helvetica", "normal");
     doc.setTextColor(...MUTED);
-    const rightLines = ["Documento clínico"];
-    if (studioPhone) rightLines.push(studioPhone);
-    rightLines.forEach((line, index) => {
-      doc.text(line, pageWidth - MARGIN, 32 + index * 12, { align: "right" });
+    if (studioPhone) {
+      doc.text(studioPhone, pageWidth - MARGIN_X, MARGIN_TOP + 28, {
+        align: "right",
+      });
+    }
+  };
+
+  const paintFooter = (pageIndex: number, pageCount: number) => {
+    const footerY = pageHeight - 28;
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.5);
+    doc.line(MARGIN_X, footerY - 14, pageWidth - MARGIN_X, footerY - 14);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...MUTED);
+    doc.text(
+      `${studioName}  ·  documento confidencial`,
+      MARGIN_X,
+      footerY,
+    );
+    doc.text(`${pageIndex} / ${pageCount}`, pageWidth - MARGIN_X, footerY, {
+      align: "right",
     });
   };
 
   const newPage = () => {
     doc.addPage();
     paintChrome();
-    return 104;
+    return HEADER_H + 36;
   };
 
   const ensure = (y: number, needed: number) => {
@@ -85,114 +124,116 @@ export async function downloadTermPdf(input: {
   };
 
   paintChrome();
-  let y = 104;
+  let y = HEADER_H + 36;
 
-  doc.setTextColor(...INK);
+  doc.setTextColor(...CACAU);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(20);
+  doc.setFontSize(22);
   const titleLines = doc.splitTextToSize(input.title, contentWidth) as string[];
-  doc.text(titleLines, MARGIN, y);
-  y += titleLines.length * 24 + 8;
+  doc.text(titleLines, MARGIN_X, y);
+  y += titleLines.length * 26 + 6;
 
-  doc.setFillColor(...PAPER);
-  doc.roundedRect(MARGIN, y, contentWidth, 58, 8, 8, "F");
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(...MUTED);
-  doc.text("PACIENTE", MARGIN + 14, y + 18);
-  doc.text("REGISTRO", MARGIN + contentWidth / 2, y + 18);
+  doc.setDrawColor(...BLUSH);
+  doc.setLineWidth(1.5);
+  doc.line(MARGIN_X, y, MARGIN_X + 56, y);
+  y += 22;
+
+  const metaH = 64;
+  doc.setFillColor(...WHITE);
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.6);
+  doc.roundedRect(MARGIN_X, y, contentWidth, metaH, 12, 12, "FD");
+
+  const half = contentWidth / 2;
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(...INK);
-  doc.text(input.patientName, MARGIN + 14, y + 38);
+  doc.setFontSize(7.5);
+  doc.setTextColor(...TERRACOTA);
+  doc.text("PACIENTE", MARGIN_X + 18, y + 20);
+  doc.text("DATA DO ACEITE", MARGIN_X + half + 8, y + 20);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.setTextColor(...CACAU);
+  doc.text(input.patientName, MARGIN_X + 18, y + 42);
   doc.text(
     input.signedAt ? formatDateTime(input.signedAt) : "Aguardando assinatura",
-    MARGIN + contentWidth / 2,
-    y + 38,
+    MARGIN_X + half + 8,
+    y + 42,
   );
-  y += 78;
+  y += metaH + 28;
 
   const paragraphs = input.content
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11);
-  doc.setTextColor(...INK);
-
   for (const paragraph of paragraphs) {
     const lines = doc.splitTextToSize(paragraph, contentWidth) as string[];
-    const blockHeight = lines.length * 16 + 10;
+    const blockHeight = lines.length * 17 + 14;
     y = ensure(y, blockHeight);
-    doc.text(lines, MARGIN, y, { lineHeightFactor: 1.45 });
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.setTextColor(...CACAU);
+    doc.text(lines, MARGIN_X, y, { lineHeightFactor: 1.55 });
     y += blockHeight;
   }
 
-  y = ensure(y, 150);
-  y += 8;
-
-  doc.setDrawColor(...LINE);
-  doc.setLineWidth(0.6);
-  doc.line(MARGIN, y, MARGIN + 120, y);
-  y += 22;
+  y = ensure(y, 168);
+  y += 10;
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(...INK);
-  doc.text("Assinatura da paciente", MARGIN, y);
-  y += 8;
+  doc.setFontSize(8);
+  doc.setTextColor(...TERRACOTA);
+  doc.text("ASSINATURA DIGITAL", MARGIN_X, y);
+  y += 14;
 
+  const sigW = Math.min(280, contentWidth);
+  const sigH = 100;
+  doc.setFillColor(...WHITE);
   doc.setDrawColor(...LINE);
-  doc.setFillColor(255, 255, 255);
-  doc.roundedRect(MARGIN, y, 240, 92, 8, 8, "FD");
+  doc.setLineWidth(0.7);
+  doc.roundedRect(MARGIN_X, y, sigW, sigH, 12, 12, "FD");
+
+  doc.setFillColor(...AREIA);
+  doc.rect(MARGIN_X + 1, y + sigH - 22, sigW - 2, 21, "F");
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...MUTED);
+  doc.text(input.patientName, MARGIN_X + 14, y + sigH - 8);
 
   if (input.signatureUrl) {
     try {
       const dataUrl = await loadImage(input.signatureUrl);
-      doc.addImage(dataUrl, "PNG", MARGIN + 16, y + 10, 208, 72);
+      doc.addImage(dataUrl, "PNG", MARGIN_X + 18, y + 12, sigW - 36, 58);
     } catch {
       doc.setFont("helvetica", "italic");
       doc.setFontSize(9);
       doc.setTextColor(...MUTED);
-      doc.text("Assinatura indisponível", MARGIN + 16, y + 48);
+      doc.text("Assinatura indisponível", MARGIN_X + 18, y + 48);
     }
   } else {
     doc.setFont("helvetica", "italic");
     doc.setFontSize(9);
     doc.setTextColor(...MUTED);
-    doc.text("Sem assinatura registrada", MARGIN + 16, y + 48);
+    doc.text("Sem assinatura registrada", MARGIN_X + 18, y + 48);
   }
 
-  y += 108;
+  y += sigH + 22;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(...MUTED);
   const legal = input.signedAt
-    ? `Aceite registrado eletronicamente em ${formatDateTime(input.signedAt)}. Este arquivo guarda o texto apresentado e a imagem da assinatura feita na tela.`
-    : "Este arquivo guarda o texto do termo. A assinatura ainda não foi registrada.";
+    ? `Aceite registrado eletronicamente em ${formatDateTime(input.signedAt)}. Este arquivo conserva o texto apresentado à paciente e a imagem da assinatura feita na tela.`
+    : "Este arquivo conserva o texto do termo. A assinatura ainda não foi registrada.";
   const legalLines = doc.splitTextToSize(legal, contentWidth) as string[];
-  y = ensure(y, legalLines.length * 12);
-  doc.text(legalLines, MARGIN, y);
+  y = ensure(y, legalLines.length * 11 + 4);
+  doc.text(legalLines, MARGIN_X, y, { lineHeightFactor: 1.4 });
 
   const pages = doc.getNumberOfPages();
   for (let page = 1; page <= pages; page += 1) {
     doc.setPage(page);
-    const footerY = pageHeight - 28;
-    doc.setDrawColor(...LINE);
-    doc.setLineWidth(0.6);
-    doc.line(MARGIN, footerY - 12, pageWidth - MARGIN, footerY - 12);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(...MUTED);
-    doc.text(
-      `${studioName} · uso restrito da profissional e da paciente`,
-      MARGIN,
-      footerY,
-    );
-    doc.text(`${page} / ${pages}`, pageWidth - MARGIN, footerY, {
-      align: "right",
-    });
+    paintFooter(page, pages);
   }
 
   const slug = input.title
