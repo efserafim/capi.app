@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { ensureDefaultTermTemplates } from "@/features/terms/queries";
+import { listTermTemplatesWithUrls } from "@/features/terms/queries";
 import { TemplateManager } from "@/features/terms/template-manager";
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TermosConfigPage() {
-  const templates = await ensureDefaultTermTemplates();
+  const templates = await listTermTemplatesWithUrls();
 
   return (
     <div className="space-y-6">
@@ -25,7 +25,7 @@ export default async function TermosConfigPage() {
           Modelos de termo
         </h1>
         <p className="mt-1 text-sm text-ink-500">
-          Edite os textos usados na assinatura com a paciente.
+          Procedimento: importe seu PDF. Uso de imagem e LGPD: edite o texto.
         </p>
       </div>
       <TemplateManager templates={templates} />

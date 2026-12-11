@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/features/patients/auth";
 import { getPatientById } from "@/features/patients/queries";
 import {
-  ensureDefaultTermTemplates,
   listPatientTerms,
+  listTermTemplatesWithUrls,
 } from "@/features/terms/queries";
 import { TermsPanel } from "@/features/terms/terms-panel";
 import { createSignedMediaUrl } from "@/lib/supabase/storage";
@@ -24,7 +24,7 @@ export default async function TermosPage({ params }: PageProps) {
   if (!patient) notFound();
 
   const [templates, terms, { data: profile }] = await Promise.all([
-    ensureDefaultTermTemplates(),
+    listTermTemplatesWithUrls(),
     listPatientTerms(id),
     supabase
       .from("profiles")

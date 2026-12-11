@@ -45,7 +45,7 @@ const FAQS = [
   {
     question: "Como personalizo o PDF dos termos?",
     answer:
-      "Em Configurações, preencha o perfil do estúdio (nome, telefone e logo). Esses dados entram no PDF.",
+      "Em Configurações → Termos, importe o PDF do procedimento e dê um nome. Uso de imagem e LGPD continuam editáveis em texto. Nome, telefone e logo do estúdio entram nos PDFs gerados a partir de texto.",
   },
   {
     question: "Criei a conta e não consigo entrar no painel",

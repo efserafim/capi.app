@@ -153,6 +153,7 @@ export async function seedDemoData(): Promise<SeedActionState> {
       DEFAULT_TERM_TEMPLATES.map((template) => ({
         user_id: user.id,
         ...template,
+        source: "text" as const,
         active: true,
       })),
     );

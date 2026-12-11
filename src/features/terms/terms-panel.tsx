@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { FileDown } from "lucide-react";
+import { useActionState, useEffect, useMemo, useState } from "react";
+import { ExternalLink, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import {
   signPatientTerm,
@@ -9,7 +9,10 @@ import {
 } from "@/features/terms/actions";
 import { downloadTermPdf } from "@/features/terms/term-pdf";
 import { SignaturePad } from "@/features/terms/signature-pad";
-import type { PatientTerm, TermTemplate } from "@/features/terms/queries";
+import type {
+  PatientTerm,
+  TermTemplateWithUrl,
+} from "@/features/terms/queries";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
@@ -18,7 +21,21 @@ import { formatDateTime } from "@/lib/utils/datetime";
 
 const initialState: TermActionState = {};
 
-type TermWithUrl = PatientTerm & { signatureUrl: string | null };
+type TermWithUrl = PatientTerm & {
+  signatureUrl: string | null;
+  signedPdfUrl: string | null;
+};
+
+function downloadFromUrl(url: string, filename: string) {
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.target = "_blank";
+  anchor.rel = "noreferrer";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+}
 
 export function TermsPanel({
   patientId,
@@ -31,7 +48,7 @@ export function TermsPanel({
 }: {
   patientId: string;
   patientName: string;
-  templates: TermTemplate[];
+  templates: TermTemplateWithUrl[];
   terms: TermWithUrl[];
   clinicName?: string | null;
   clinicPhone?: string | null;
@@ -41,14 +58,30 @@ export function TermsPanel({
     signPatientTerm,
     initialState,
   );
-  const [selected, setSelected] = useState(templates[0]?.id ?? "");
+  const activeTemplates = useMemo(
+    () => templates.filter((template) => template.active),
+    [templates],
+  );
+  const [selected, setSelected] = useState(activeTemplates[0]?.id ?? "");
 
   useEffect(() => {
     if (state.success) toast.success(state.success);
     if (state.error) toast.error(state.error);
   }, [state]);
 
-  const activeTemplates = templates.filter((template) => template.active);
+  useEffect(() => {
+    if (
+      activeTemplates.length > 0 &&
+      !activeTemplates.some((template) => template.id === selected)
+    ) {
+      setSelected(activeTemplates[0]?.id ?? "");
+    }
+  }, [activeTemplates, selected]);
+
+  const selectedTemplate = activeTemplates.find(
+    (template) => template.id === selected,
+  );
+  const isPdfTemplate = selectedTemplate?.source === "pdf";
 
   return (
     <div className="space-y-4">
@@ -56,14 +89,15 @@ export function TermsPanel({
         <div>
           <CardTitle>Gerar e assinar termo</CardTitle>
           <CardDescription>
-            O texto é preenchido com os dados da paciente. Assine na tela.
+            Procedimento usa o PDF importado. Uso de imagem e LGPD usam o texto
+            do modelo. A assinatura digital é obrigatória.
           </CardDescription>
         </div>
 
         {activeTemplates.length === 0 ? (
           <EmptyState
             title="Nenhum modelo ativo"
-            description="Ative ou edite os modelos em Configurações → Termos."
+            description="Ative ou envie modelos em Configurações → Termos."
           />
         ) : (
           <form action={formAction} className="space-y-4">
@@ -77,24 +111,52 @@ export function TermsPanel({
               {activeTemplates.map((template) => (
                 <option key={template.id} value={template.id}>
                   {template.title}
+                  {template.source === "pdf" ? " (PDF)" : ""}
                 </option>
               ))}
             </Select>
 
-            <div className="rounded-xl bg-ink-50 p-4 text-sm whitespace-pre-wrap text-ink-700">
-              {(
-                activeTemplates.find((template) => template.id === selected)
-                  ?.body ?? ""
-              )
-                .replaceAll("{nome}", patientName)
-                .replaceAll("{cpf}", "…")
-                .replaceAll("{telefone}", "…")
-                .replaceAll("{data}", "…")}
-            </div>
+            {isPdfTemplate ? (
+              <div className="space-y-3 rounded-xl border border-ink-100 bg-ink-50 p-4">
+                <p className="text-sm font-medium text-ink-700">
+                  Documento PDF do procedimento
+                </p>
+                {selectedTemplate?.pdfUrl ? (
+                  <>
+                    <iframe
+                      title={selectedTemplate.title}
+                      src={selectedTemplate.pdfUrl}
+                      className="h-72 w-full rounded-xl border border-ink-200 bg-card"
+                    />
+                    <a
+                      href={selectedTemplate.pdfUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800"
+                    >
+                      Abrir PDF
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                    </a>
+                  </>
+                ) : (
+                  <p className="text-sm text-ink-500">
+                    PDF indisponível. Reenvie o arquivo em Configurações.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-xl bg-ink-50 p-4 text-sm whitespace-pre-wrap text-ink-700">
+                {(selectedTemplate?.body ?? "")
+                  .replaceAll("{nome}", patientName)
+                  .replaceAll("{cpf}", "…")
+                  .replaceAll("{telefone}", "…")
+                  .replaceAll("{data}", "…")}
+              </div>
+            )}
 
             <div>
               <p className="mb-2 text-sm font-medium text-ink-700">
-                Assinatura da paciente
+                Assinatura digital da paciente
               </p>
               <SignaturePad />
             </div>
@@ -126,7 +188,14 @@ export function TermsPanel({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={() =>
+                  onClick={() => {
+                    if (term.signedPdfUrl) {
+                      downloadFromUrl(
+                        term.signedPdfUrl,
+                        `capi-${term.title.toLowerCase().replace(/\s+/g, "-")}.pdf`,
+                      );
+                      return;
+                    }
                     void downloadTermPdf({
                       title: term.title,
                       content: term.filled_content,
@@ -136,16 +205,22 @@ export function TermsPanel({
                       clinicName,
                       clinicPhone,
                       logoUrl,
-                    })
-                  }
+                    });
+                  }}
                 >
                   <FileDown className="h-4 w-4" />
                   PDF
                 </Button>
               </div>
-              <p className="max-h-40 overflow-auto whitespace-pre-wrap text-sm text-ink-600">
-                {term.filled_content}
-              </p>
+              {term.signed_pdf_path ? (
+                <p className="text-sm text-ink-600">
+                  PDF do procedimento com assinatura digital embutida.
+                </p>
+              ) : (
+                <p className="max-h-40 overflow-auto whitespace-pre-wrap text-sm text-ink-600">
+                  {term.filled_content}
+                </p>
+              )}
               {term.signatureUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

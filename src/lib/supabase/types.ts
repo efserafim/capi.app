@@ -15,6 +15,7 @@ export type AppointmentStatus =
 export type PaymentMethod = "pix" | "cash" | "card";
 export type PhotoKind = "before" | "after";
 export type TermType = "consent" | "image_use" | "lgpd";
+export type TermSource = "text" | "pdf";
 export type ExpenseCategory =
   | "produto"
   | "aluguel"
@@ -324,7 +325,9 @@ export type Database = {
           user_id: string;
           type: TermType;
           title: string;
-          body: string;
+          body: string | null;
+          source: TermSource;
+          pdf_path: string | null;
           active: boolean;
           created_at: string;
           updated_at: string;
@@ -334,7 +337,9 @@ export type Database = {
           user_id: string;
           type: TermType;
           title: string;
-          body: string;
+          body?: string | null;
+          source?: TermSource;
+          pdf_path?: string | null;
           active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -344,7 +349,9 @@ export type Database = {
           user_id?: string;
           type?: TermType;
           title?: string;
-          body?: string;
+          body?: string | null;
+          source?: TermSource;
+          pdf_path?: string | null;
           active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -360,6 +367,7 @@ export type Database = {
           title: string;
           filled_content: string;
           signature_path: string | null;
+          signed_pdf_path: string | null;
           signed_at: string | null;
           created_at: string;
           updated_at: string;
@@ -372,6 +380,7 @@ export type Database = {
           title: string;
           filled_content: string;
           signature_path?: string | null;
+          signed_pdf_path?: string | null;
           signed_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -384,6 +393,7 @@ export type Database = {
           title?: string;
           filled_content?: string;
           signature_path?: string | null;
+          signed_pdf_path?: string | null;
           signed_at?: string | null;
           created_at?: string;
           updated_at?: string;

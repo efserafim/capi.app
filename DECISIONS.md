@@ -1,5 +1,12 @@
 # Decisões do projeto
 
+## Termos de procedimento em PDF (2026-12-11)
+
+- Tipo `consent` (procedimento): a profissional importa PDF, define o nome e a paciente assina no canvas; o app gera PDF assinado (`pdf-lib`) em `patient-media`.
+- Tipos `image_use` e `lgpd` continuam como texto editável + assinatura (PDF via jsPDF).
+- Colunas: `term_templates.source` / `pdf_path`; `patient_terms.signed_pdf_path`.
+- Migration: `supabase/migrations/20261211180000_procedure_pdf_terms.sql` (aplicar no Supabase).
+
 ## Admin da plataforma (2026-12-10)
 
 - Perfis ganham `role` (`user` | `admin`) e `access_status` (`pending` | `active` | `blocked`).
