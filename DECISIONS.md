@@ -1,0 +1,57 @@
+# Decisões do projeto
+
+## Admin da plataforma (2026-12-10)
+
+- Perfis ganham `role` (`user` | `admin`) e `access_status` (`pending` | `active` | `blocked`).
+- Novas contas nascem `pending` e vão para `/aguardando-liberacao` até liberação manual.
+- Contas já existentes na migration ficam `active`.
+- Admin: e-mails em `CAP_ADMIN_EMAILS` + `SUPABASE_SERVICE_ROLE_KEY`; painel em `/admin`.
+- `CAP_ADMIN_EMAILS` libera `/admin` mesmo se o `role` no banco atrasar.
+- Trigger de privilégios ignora `auth.uid() is null` (service role) para updates de liberação.
+- Liberação/bloqueio é manual no painel; verificação de e-mail vem do Auth.
+- Área `(platform)` tem shell próprio (Administração do site), sem sidebar de estúdio.
+- Admin também cria contas, abre detalhe em `/admin/contas/[id]`, gera senha temporária, marca e-mail verificado, exporta CSV e exclui conta (exceto admin).
+- Cadastro cria a conta **sem** auto-confirmar e-mail; o app gera `hashed_token` (`generateLink`) e envia o HTML via **API Brevo**, com link em `/auth/callback?token_hash=…&type=…` (PKCE `code` também é aceito).
+- Tela `/verificar-email` permite reenvio. Template Supabase de referência usa `TokenHash` no mesmo callback.
+
+## Prioridade operacional (2026-12-10)
+
+- Início: bloco “Confirmar presença” com WhatsApp em 1 toque (Confirmar + Lembrete).
+- Financeiro: tabela `expenses` com categorias; KPI de lucro = recebido − despesas.
+- Perfil do estúdio em Configurações (`clinic_name`, `phone`, `logo_path`) aparece na sidebar/menu e no PDF dos termos.
+- Recuperação de senha redireciona para `/nova-senha` após o callback.
+
+## Modo noturno (2026-04-09)
+
+- Tema claro/escuro via classe `.dark` no `html`, tokens CSS invertidos e toggle com persistência em `localStorage` (`capi-theme`).
+- Preferência do sistema como padrão quando não houver escolha salva.
+
+## Paleta sem painéis cacau escuros (2026-04-09)
+
+- Removidos fundos marrom/cacau sólidos (hero, auth, CTA, banner).
+- Destaques voltam a areia `#F3EBE6`, blush `#F0D5CE` e terracota `#A34E40`; texto cacau só em tipografia.
+
+## Inspiração Capivara Studio (2026-04-09)
+
+- Auth em split-screen (form à esquerda, painel cacau à direita), mantendo marca Capi.
+- `/resumo` apresenta layout financeiro (KPIs, extrato, ranking) e despesas com lucro do período.
+- `/ajuda` é central de ajuda leve; item na sidebar, fora do menu principal mobile.
+
+## Landing pública (2026-04-09)
+
+- `/` é pública: visitantes veem a landing; usuário logado vai para `/inicio`.
+- Landing segue estrutura Capivara Studio (hero, recursos, passos, FAQ, CTA) com paleta e tipografia Capi.
+
+## Agenda em grade semanal (2026-04-09)
+
+- Visualização padrão da agenda: semana (segunda → domingo).
+- Grade horária 08h–20h com cards coloridos por status (agendado / concluído / faltou).
+- Toque no slot vazio abre novo agendamento; toque no card abre detalhe abaixo.
+
+## Frontend visual (2026-04-09)
+
+- Paleta Capi mantida: areia `#F3EBE6`, cacau `#3A2A24`, terracota `#A34E40`, blush/gold para suporte.
+- Cards e painéis usam `rounded-[1.35rem]`–`2rem`, borda suave e sombra leve (`shadow-card`) em vez de flat.
+- Auth (login/cadastro) compartilham o mesmo painel flutuante com mascote circular e animação `login-float` / `login-rise`.
+- Navegação desktop ativa em terracota sólida; mobile bottom nav permanece blush suave para contraste no glass.
+- KPIs e resumo usam faixa superior em gradiente brand→gold como âncora visual discreta.

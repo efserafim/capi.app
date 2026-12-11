@@ -1,0 +1,51 @@
+---
+description: Convenções do projeto Lion Care (estética — uso individual)
+alwaysApply: true
+---
+
+# Lion Care — convenções
+
+## Stack
+- Next.js App Router, TypeScript strict, Tailwind CSS 4
+- Supabase: Postgres, Auth (e-mail/senha), Storage
+- Validação: Zod (cliente e server actions)
+- Datas: `date-fns` + fuso `America/Sao_Paulo`
+- Dinheiro: centavos (`number` inteiro), exibir com util `formatCurrency`
+- Toasts: Sonner
+- Ícones: Lucide React
+
+## Pastas
+- `src/app` — rotas (grupos `(auth)` e `(app)`)
+- `src/features/<dominio>` — actions, schemas, componentes do domínio
+- `src/components/ui` — primitivos visuais reutilizáveis
+- `src/components/layout` — shell, sidebar, bottom nav
+- `src/lib/supabase` — clients browser/server/session (proxy) + tipos DB
+- `src/proxy.ts` — renovação de sessão Supabase e rotas protegidas (Next.js 16)
+- `src/lib/utils` — `cn`, currency, datetime
+- `supabase/migrations` — SQL versionado (tabelas, índices, RLS, storage)
+
+## Nomes
+- Arquivos: kebab-case (`login-form.tsx`, `patient-actions.ts`)
+- Componentes: PascalCase
+- Server actions: verbos (`createPatient`, `signIn`)
+- Rotas e UI em português (`/pacientes`, `/agenda`, `/inicio`)
+
+## Segurança / LGPD
+- Nunca logar CPF, anamnese, fotos ou tokens
+- Não colocar dados sensíveis em query strings
+- Toda query respeita RLS (`user_id = auth.uid()`)
+- Fotos/assinaturas só via signed URL do bucket `patient-media`
+- Segredos apenas em variáveis de ambiente (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+- Soft delete de pacientes (`archived_at`); exclusão definitiva só com fluxo explícito LGPD
+
+## UI
+- Mobile-first; alvos de toque generosos (≥ 44px)
+- Textos 100% pt-BR
+- Fundo areia `#F3EBE6`, texto cacau `#3A2A24`, blush `#F0D5CE`, destaque terracota `#A34E40`; cards com radius e sombra leve
+- Banner de boas-vindas no Início: fundo cacau, CTA blush, capivara tomando café
+- Sem placeholders/`TODO` em código entregue
+
+## Fluxo de fases
+- Implementar uma fase por vez; ao terminar: build + lint + typecheck
+- Registrar decisões novas em `DECISIONS.md`
+- Só avançar fase quando o usuário pedir
