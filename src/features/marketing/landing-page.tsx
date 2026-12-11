@@ -172,13 +172,13 @@ export function LandingPage() {
                     className="absolute -inset-5 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--brand-100)_50%,transparent)_0%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(240,213,206,0.12)_0%,transparent_70%)]"
                   />
                   <Image
-                    src="/brand/capi-estetico.jpg"
-                    alt="Capivara da Capi relaxando em procedimento estético"
+                    src="/brand/capi-wave.jpg"
+                    alt="Capivara da Capi acenando"
                     width={320}
                     height={320}
                     priority
                     sizes="(max-width: 640px) 224px, 320px"
-                    className="relative z-10 h-full w-full rounded-full object-cover object-[center_20%] shadow-card ring-[5px] ring-brand-100 dark:ring-brand-200/40"
+                    className="relative z-10 h-full w-full rounded-full object-cover object-center shadow-card ring-[5px] ring-brand-100 dark:ring-brand-200/40"
                   />
                 </div>
 
