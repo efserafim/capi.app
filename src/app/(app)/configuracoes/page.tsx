@@ -82,15 +82,15 @@ export default async function ConfiguracoesPage() {
       </Card>
 
       <Card>
-        <CardTitle>Modelos de termo</CardTitle>
+        <CardTitle>Termos</CardTitle>
         <CardDescription>
-          Consentimento, uso de imagem e LGPD.
+          Crie e edite modelos de procedimento, uso de imagem e LGPD.
         </CardDescription>
         <Link
           href="/configuracoes/termos"
           className="mt-4 inline-flex h-11 items-center font-semibold text-brand-800"
         >
-          Gerenciar modelos →
+          Gerenciar termos →
         </Link>
       </Card>
 

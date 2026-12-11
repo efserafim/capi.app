@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
-import { ExternalLink, FileDown } from "lucide-react";
+import { FileDown } from "lucide-react";
 import { toast } from "sonner";
 import {
   signPatientTerm,
@@ -59,7 +59,13 @@ export function TermsPanel({
     initialState,
   );
   const activeTemplates = useMemo(
-    () => templates.filter((template) => template.active),
+    () =>
+      templates.filter(
+        (template) =>
+          template.active &&
+          template.source !== "pdf" &&
+          Boolean(template.body),
+      ),
     [templates],
   );
   const [selected, setSelected] = useState(activeTemplates[0]?.id ?? "");
@@ -81,7 +87,6 @@ export function TermsPanel({
   const selectedTemplate = activeTemplates.find(
     (template) => template.id === selected,
   );
-  const isPdfTemplate = selectedTemplate?.source === "pdf";
 
   return (
     <div className="space-y-4">
@@ -89,70 +94,54 @@ export function TermsPanel({
         <div>
           <CardTitle>Gerar e assinar termo</CardTitle>
           <CardDescription>
-            Procedimento usa o PDF importado. Uso de imagem e LGPD usam o texto
-            do modelo. A assinatura digital é obrigatória.
+            Escolha o modelo, confira o texto e colete a assinatura digital.
           </CardDescription>
         </div>
 
         {activeTemplates.length === 0 ? (
           <EmptyState
             title="Nenhum modelo ativo"
-            description="Ative ou envie modelos em Configurações → Termos."
+            description="Crie ou ative modelos em Configurações → Termos."
           />
         ) : (
           <form action={formAction} className="space-y-4">
             <input type="hidden" name="patient_id" value={patientId} />
             <Select
               name="template_id"
-              label="Modelo"
+              label="Termo"
               value={selected}
               onChange={(event) => setSelected(event.target.value)}
             >
-              {activeTemplates.map((template) => (
-                <option key={template.id} value={template.id}>
-                  {template.title}
-                  {template.source === "pdf" ? " (PDF)" : ""}
-                </option>
-              ))}
+              {(
+                [
+                  ["consent", "Procedimento"],
+                  ["image_use", "Uso de imagem"],
+                  ["lgpd", "LGPD"],
+                ] as const
+              ).map(([type, label]) => {
+                const options = activeTemplates.filter(
+                  (template) => template.type === type,
+                );
+                if (options.length === 0) return null;
+                return (
+                  <optgroup key={type} label={label}>
+                    {options.map((template) => (
+                      <option key={template.id} value={template.id}>
+                        {template.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </Select>
 
-            {isPdfTemplate ? (
-              <div className="space-y-3 rounded-xl border border-ink-100 bg-ink-50 p-4">
-                <p className="text-sm font-medium text-ink-700">
-                  Documento PDF do procedimento
-                </p>
-                {selectedTemplate?.pdfUrl ? (
-                  <>
-                    <iframe
-                      title={selectedTemplate.title}
-                      src={selectedTemplate.pdfUrl}
-                      className="h-72 w-full rounded-xl border border-ink-200 bg-card"
-                    />
-                    <a
-                      href={selectedTemplate.pdfUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800"
-                    >
-                      Abrir PDF
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                    </a>
-                  </>
-                ) : (
-                  <p className="text-sm text-ink-500">
-                    PDF indisponível. Reenvie o arquivo em Configurações.
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div className="rounded-xl bg-ink-50 p-4 text-sm whitespace-pre-wrap text-ink-700">
-                {(selectedTemplate?.body ?? "")
-                  .replaceAll("{nome}", patientName)
-                  .replaceAll("{cpf}", "…")
-                  .replaceAll("{telefone}", "…")
-                  .replaceAll("{data}", "…")}
-              </div>
-            )}
+            <div className="rounded-xl bg-ink-50 p-4 text-sm whitespace-pre-wrap text-ink-700">
+              {(selectedTemplate?.body ?? "")
+                .replaceAll("{nome}", patientName)
+                .replaceAll("{cpf}", "…")
+                .replaceAll("{telefone}", "…")
+                .replaceAll("{data}", "…")}
+            </div>
 
             <div>
               <p className="mb-2 text-sm font-medium text-ink-700">
@@ -212,15 +201,9 @@ export function TermsPanel({
                   PDF
                 </Button>
               </div>
-              {term.signed_pdf_path ? (
-                <p className="text-sm text-ink-600">
-                  PDF do procedimento com assinatura digital embutida.
-                </p>
-              ) : (
-                <p className="max-h-40 overflow-auto whitespace-pre-wrap text-sm text-ink-600">
-                  {term.filled_content}
-                </p>
-              )}
+              <p className="max-h-40 overflow-auto whitespace-pre-wrap text-sm text-ink-600">
+                {term.filled_content}
+              </p>
               {term.signatureUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

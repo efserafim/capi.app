@@ -1,6 +1,5 @@
 import { requireUser } from "@/features/patients/auth";
 import { DEFAULT_TERM_TEMPLATES } from "@/features/terms/defaults";
-import { PATIENT_MEDIA_BUCKET } from "@/lib/constants";
 import { createSignedMediaUrl } from "@/lib/supabase/storage";
 import type { Tables } from "@/lib/supabase/types";
 
@@ -50,18 +49,11 @@ export async function ensureDefaultTermTemplates(): Promise<TermTemplate[]> {
 export async function listTermTemplatesWithUrls(): Promise<
   TermTemplateWithUrl[]
 > {
-  const { supabase } = await requireUser();
   const templates = await ensureDefaultTermTemplates();
-
-  return Promise.all(
-    templates.map(async (template) => ({
-      ...template,
-      pdfUrl:
-        template.source === "pdf" && template.pdf_path
-          ? await createSignedMediaUrl(supabase, template.pdf_path)
-          : null,
-    })),
-  );
+  return templates.map((template) => ({
+    ...template,
+    pdfUrl: null,
+  }));
 }
 
 export async function listPatientTerms(patientId: string) {
@@ -107,19 +99,4 @@ export function fillTermBody(
     .replaceAll("{cpf}", patient.cpf ?? "não informado")
     .replaceAll("{telefone}", patient.phone)
     .replaceAll("{data}", today);
-}
-
-export async function downloadStorageBytes(
-  path: string,
-): Promise<Uint8Array | null> {
-  const { supabase } = await requireUser();
-  const { data, error } = await supabase.storage
-    .from(PATIENT_MEDIA_BUCKET)
-    .download(path);
-
-  if (error || !data) {
-    return null;
-  }
-
-  return new Uint8Array(await data.arrayBuffer());
 }
