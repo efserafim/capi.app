@@ -55,3 +55,9 @@
 - Auth (login/cadastro) compartilham o mesmo painel flutuante com mascote circular e animação `login-float` / `login-rise`.
 - Navegação desktop ativa em terracota sólida; mobile bottom nav permanece blush suave para contraste no glass.
 - KPIs e resumo usam faixa superior em gradiente brand→gold como âncora visual discreta.
+
+## Motion leve (2026-12-11)
+
+- Animações só em CSS (`soft-rise`, `soft-scale`, `soft-pulse`, `hover-lift`, `cta-arrow`); sem lib de motion.
+- Float do mascote desligado no mobile e com `prefers-reduced-motion`.
+- Aplicado em landing, auth, banner do Início, KPIs, nav e botões.

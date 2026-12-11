@@ -67,7 +67,11 @@ export async function signUp(
   const parsed = signUpSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
     fullName: formData.get("fullName"),
+    clinicName: formData.get("clinicName"),
+    phone: formData.get("phone"),
+    acceptTerms: formData.get("acceptTerms"),
   });
 
   if (!parsed.success) {
@@ -81,7 +85,11 @@ export async function signUp(
     email,
     password: parsed.data.password,
     email_confirm: false,
-    user_metadata: { full_name: parsed.data.fullName },
+    user_metadata: {
+      full_name: parsed.data.fullName,
+      clinic_name: parsed.data.clinicName,
+      phone: parsed.data.phone,
+    },
   });
 
   if (error || !data.user) {
@@ -91,6 +99,24 @@ export async function signUp(
           ? "Já existe uma conta com este e-mail."
           : "Não foi possível criar a conta. Tente outro e-mail.",
     };
+  }
+
+  try {
+    const { replaceProfileRow } = await import(
+      "@/features/admin/profile-write"
+    );
+    await replaceProfileRow(service, data.user.id, {
+      full_name: parsed.data.fullName,
+      clinic_name: parsed.data.clinicName,
+      phone: parsed.data.phone,
+      role: "user",
+      access_status: "pending",
+      access_note: null,
+      liberated_at: null,
+      liberated_by: null,
+    });
+  } catch {
+    // Perfil pode ter sido criado pelo trigger; segue para verificação
   }
 
   try {

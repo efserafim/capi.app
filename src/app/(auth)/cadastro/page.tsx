@@ -10,7 +10,7 @@ export default function SignUpPage() {
   return (
     <AuthSplitShell
       title="Crie sua conta"
-      description="Uso individual — organize pacientes, agenda e faturamento na Capi."
+      description="Preencha seus dados e do estúdio para começar a organizar pacientes, agenda e faturamento."
       panelImage="/brand/capi-login.jpg"
       panelAlt="Capivara da Capi fazendo joinha"
     >

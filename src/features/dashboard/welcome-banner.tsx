@@ -9,12 +9,11 @@ type WelcomeBannerProps = {
 
 export function WelcomeBanner({ firstName, todayLabel }: WelcomeBannerProps) {
   return (
-    <section className="relative overflow-hidden rounded-[2rem] border border-brand-100/80 bg-brand-50 text-ink-900 shadow-[0_20px_50px_rgba(163,78,64,0.08)]">
+    <section className="animate-soft-rise relative overflow-hidden rounded-[2rem] border border-brand-100/80 bg-brand-50 text-ink-900 shadow-[0_20px_50px_rgba(163,78,64,0.08)]">
       <Image
         src="/brand/welcome-studio.jpg"
         alt=""
         fill
-        priority
         sizes="(max-width: 1024px) 100vw, 960px"
         className="object-cover object-center opacity-35"
       />
@@ -25,29 +24,29 @@ export function WelcomeBanner({ firstName, todayLabel }: WelcomeBannerProps) {
 
       <div className="relative flex items-center gap-3 px-5 py-5 sm:gap-6 sm:px-7 sm:py-7 lg:px-8">
         <div className="relative z-10 min-w-0 flex-1">
-          <p className="inline-flex max-w-full items-center gap-2 truncate rounded-full border border-brand-200/70 bg-card/70 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-brand-800 uppercase backdrop-blur-sm sm:text-[11px]">
+          <p className="animate-soft-rise animate-delay-1 inline-flex max-w-full items-center gap-2 truncate rounded-full border border-brand-200/70 bg-card/70 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-brand-800 uppercase backdrop-blur-sm sm:text-[11px]">
             <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <span className="truncate">{todayLabel}</span>
           </p>
 
-          <h1 className="font-welcome mt-4 text-[2.1rem] leading-[1.05] font-semibold tracking-tight text-ink-900 sm:mt-5 sm:text-[3rem]">
+          <h1 className="animate-soft-rise animate-delay-2 font-welcome mt-4 text-[2.1rem] leading-[1.05] font-semibold tracking-tight text-ink-900 sm:mt-5 sm:text-[3rem]">
             Olá, {firstName}!
           </h1>
 
-          <p className="mt-2 max-w-[16rem] text-sm leading-relaxed text-ink-600 sm:mt-3 sm:max-w-sm sm:text-[15px]">
+          <p className="animate-soft-rise animate-delay-3 mt-2 max-w-[16rem] text-sm leading-relaxed text-ink-600 sm:mt-3 sm:max-w-sm sm:text-[15px]">
             Veja o que está acontecendo no seu estúdio hoje.
           </p>
 
           <Link
             href="/agenda"
-            className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(163,78,64,0.22)] transition hover:bg-brand-800 sm:mt-6 sm:px-5"
+            className="group/cta animate-soft-rise animate-delay-4 mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(163,78,64,0.22)] transition hover:bg-brand-800 sm:mt-6 sm:px-5"
           >
             Ver agenda de hoje
-            <ArrowRight className="h-4 w-4" aria-hidden />
+            <ArrowRight className="cta-arrow h-4 w-4" aria-hidden />
           </Link>
         </div>
 
-        <div className="relative h-28 w-28 shrink-0 sm:h-44 sm:w-44 lg:h-52 lg:w-52">
+        <div className="login-float relative h-28 w-28 shrink-0 sm:h-44 sm:w-44 lg:h-52 lg:w-52">
           <div
             aria-hidden
             className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.7)_0%,transparent_72%)]"

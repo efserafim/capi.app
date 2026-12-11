@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "3mb",
     },
   },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
   turbopack: {
     rules: {
       "*.css": {

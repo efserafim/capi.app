@@ -45,14 +45,18 @@ function KpiCard({
   label,
   value,
   hint,
+  delayClass,
 }: {
   label: string;
   value: string;
   hint: string;
+  delayClass?: string;
 }) {
   const up = hint.trim().startsWith("+");
   return (
-    <article className="relative overflow-hidden rounded-[1.35rem] border border-ink-100/80 bg-card p-4 shadow-[0_10px_30px_rgba(58,42,36,0.05)] sm:p-5">
+    <article
+      className={`hover-lift animate-soft-rise relative overflow-hidden rounded-[1.35rem] border border-ink-100/80 bg-card p-4 shadow-[0_10px_30px_rgba(58,42,36,0.05)] sm:p-5 ${delayClass ?? ""}`}
+    >
       <span
         aria-hidden
         className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-200 via-brand-600 to-gold-400"
@@ -121,6 +125,7 @@ export function InicioDashboard({
             kpis.todayAppointments,
             kpis.yesterdayAppointments,
           )}
+          delayClass="animate-delay-1"
         />
         <KpiCard
           label="Novas pacientes"
@@ -129,11 +134,13 @@ export function InicioDashboard({
             kpis.newPatientsToday,
             kpis.newPatientsYesterday,
           )}
+          delayClass="animate-delay-2"
         />
         <KpiCard
           label="Faturamento do dia"
           value={formatCurrency(kpis.dayRevenue)}
           hint={percentDelta(kpis.dayRevenue, kpis.yesterdayRevenue)}
+          delayClass="animate-delay-3"
         />
         <KpiCard
           label="Ocupação da agenda"
@@ -143,6 +150,7 @@ export function InicioDashboard({
             kpis.yesterdayOccupancyPercent,
             " p.p.",
           )}
+          delayClass="animate-delay-4"
         />
       </section>
 

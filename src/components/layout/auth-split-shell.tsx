@@ -31,7 +31,7 @@ export function AuthSplitShell({
           <ThemeToggle compact />
         </div>
 
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
+        <div className="login-rise mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <p className="text-[11px] font-semibold tracking-[0.18em] text-brand-700 uppercase">
             {eyebrow}
           </p>
@@ -67,8 +67,8 @@ export function AuthSplitShell({
           className="pointer-events-none absolute -right-16 top-16 h-64 w-64 rounded-full bg-card/50 blur-3xl dark:bg-brand-200/20"
         />
 
-        <div className="relative flex max-w-sm flex-col items-center text-center">
-          <div className="relative flex h-56 w-56 items-center justify-center xl:h-64 xl:w-64">
+        <div className="animate-soft-fade relative flex max-w-sm flex-col items-center text-center">
+          <div className="login-float relative flex h-56 w-56 items-center justify-center xl:h-64 xl:w-64">
             <div
               aria-hidden
               className="absolute -inset-3 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--card)_70%,transparent)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(240,213,206,0.1)_0%,transparent_70%)]"

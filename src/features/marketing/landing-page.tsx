@@ -120,10 +120,10 @@ export function LandingPage() {
             </Link>
             <Link
               href="/cadastro"
-              className="inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-100 px-4 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-brand-50"
+              className="group/cta inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-100 px-4 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-brand-50"
             >
               Começar agora
-              <ArrowUpRight className="h-4 w-4" aria-hidden />
+              <ArrowUpRight className="cta-arrow h-4 w-4" aria-hidden />
             </Link>
           </div>
         </div>
@@ -134,27 +134,27 @@ export function LandingPage() {
           <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-brand-100/80 bg-gradient-to-br from-card via-brand-50 to-brand-100/70 text-ink-900 shadow-card sm:rounded-[2.5rem] dark:border-ink-200/60 dark:from-card dark:via-brand-50 dark:to-ink-50">
             <div className="grid items-center gap-8 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:px-14 lg:py-16">
               <div className="min-w-0">
-                <p className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-card/70 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-ink-500 uppercase backdrop-blur-sm dark:border-ink-200 dark:bg-ink-50/80">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-200 dark:bg-brand-400" />
+                <p className="animate-soft-rise inline-flex items-center gap-2 rounded-full border border-brand-100 bg-card/70 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-ink-500 uppercase backdrop-blur-sm dark:border-ink-200 dark:bg-ink-50/80">
+                  <span className="animate-soft-pulse h-1.5 w-1.5 rounded-full bg-brand-200 dark:bg-brand-400" />
                   Gestão para estúdios de estética
                 </p>
 
-                <h1 className="font-welcome mt-6 max-w-xl text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-ink-800 sm:text-[3.6rem] lg:text-[4rem]">
+                <h1 className="animate-soft-rise animate-delay-1 font-welcome mt-6 max-w-xl text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-ink-800 sm:text-[3.6rem] lg:text-[4rem]">
                   Mais tempo para cuidar.
                 </h1>
 
-                <p className="mt-4 max-w-md text-base leading-relaxed text-ink-400 sm:text-lg">
+                <p className="animate-soft-rise animate-delay-2 mt-4 max-w-md text-base leading-relaxed text-ink-400 sm:text-lg">
                   Organize agendamentos, fichas de pacientes e recebimentos em
                   um só lugar — com a calma da Capi.
                 </p>
 
-                <div className="mt-8 flex flex-wrap gap-3">
+                <div className="animate-soft-rise animate-delay-3 mt-8 flex flex-wrap gap-3">
                   <Link
                     href="/cadastro"
-                    className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-100 px-5 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-brand-50 dark:bg-brand-200 dark:text-ink-900 dark:hover:bg-brand-100"
+                    className="group/cta inline-flex h-12 items-center gap-2 rounded-full bg-brand-100 px-5 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-brand-50 dark:bg-brand-200 dark:text-ink-900 dark:hover:bg-brand-100"
                   >
                     Começar agora
-                    <ArrowUpRight className="h-4 w-4" aria-hidden />
+                    <ArrowUpRight className="cta-arrow h-4 w-4" aria-hidden />
                   </Link>
                   <a
                     href="#recursos"
@@ -165,8 +165,8 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="relative mx-auto flex w-full max-w-sm flex-col items-center lg:max-w-none">
-                <div className="relative flex h-56 w-56 items-center justify-center sm:h-72 sm:w-72 lg:h-80 lg:w-80">
+              <div className="animate-soft-scale animate-delay-2 relative mx-auto flex w-full max-w-sm flex-col items-center lg:max-w-none">
+                <div className="login-float relative flex h-56 w-56 items-center justify-center sm:h-72 sm:w-72 lg:h-80 lg:w-80">
                   <div
                     aria-hidden
                     className="absolute -inset-5 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--brand-100)_50%,transparent)_0%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(240,213,206,0.12)_0%,transparent_70%)]"
@@ -203,12 +203,18 @@ export function LandingPage() {
             </p>
 
             <div className="mt-10 grid gap-4 md:grid-cols-3">
-              {FEATURES.map((feature) => {
+              {FEATURES.map((feature, index) => {
                 const Icon = feature.icon;
+                const delayClass =
+                  index === 0
+                    ? "animate-delay-1"
+                    : index === 1
+                      ? "animate-delay-2"
+                      : "animate-delay-3";
                 return (
                   <article
                     key={feature.title}
-                    className="rounded-[1.5rem] border border-ink-100/80 bg-card p-6 shadow-card"
+                    className={`hover-lift animate-soft-rise ${delayClass} rounded-[1.5rem] border border-ink-100/80 bg-card p-6 shadow-card`}
                   >
                     <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 text-brand-800">
                       <Icon className="h-5 w-5" aria-hidden />
@@ -332,10 +338,10 @@ export function LandingPage() {
             </div>
             <Link
               href="/cadastro"
-              className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-card px-5 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-ink-50"
+              className="group/cta inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-card px-5 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-ink-50"
             >
               Começar agora
-              <ArrowUpRight className="h-4 w-4" aria-hidden />
+              <ArrowUpRight className="cta-arrow h-4 w-4" aria-hidden />
             </Link>
           </div>
         </section>

@@ -56,19 +56,22 @@ export function NavItems({
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-2xl transition duration-200",
+              "flex items-center gap-3 rounded-2xl transition duration-200 active:scale-[0.97]",
               orientation === "vertical"
                 ? "min-h-12 px-3 py-2.5 text-sm font-medium"
                 : "min-h-14 flex-col justify-center gap-1 px-1 py-2 text-[11px] font-medium",
               active
-                ? "bg-brand-100 text-ink-900"
+                ? "bg-brand-100 text-ink-900 shadow-sm"
                 : "text-ink-500 hover:bg-ink-900/5 hover:text-ink-800",
             )}
           >
             <Icon
               className={cn(
+                "transition-transform duration-200",
                 orientation === "vertical" ? "h-5 w-5" : "h-[22px] w-[22px]",
-                active ? "stroke-[2.25] text-brand-800" : "stroke-2",
+                active
+                  ? "scale-110 stroke-[2.25] text-brand-800"
+                  : "stroke-2",
               )}
             />
             <span className={orientation === "horizontal" ? "leading-none" : ""}>
