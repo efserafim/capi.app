@@ -26,7 +26,8 @@ function mapLinkType(
 async function createConfirmationLink(email: string, password?: string) {
   const service = createServiceClient();
   const nextPath = "/aguardando-liberacao";
-  const redirectTo = `${getSiteOrigin()}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+  const siteOrigin = await getSiteOrigin();
+  const redirectTo = `${siteOrigin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
   const generated = password
     ? await service.auth.admin.generateLink({
@@ -54,7 +55,7 @@ async function createConfirmationLink(email: string, password?: string) {
   );
   const tokenHash = generated.data.properties.hashed_token;
 
-  return `${getSiteOrigin()}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(type)}&next=${encodeURIComponent(nextPath)}`;
+  return `${siteOrigin}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(type)}&next=${encodeURIComponent(nextPath)}`;
 }
 
 async function sendWithBrevo(to: string, confirmationUrl: string) {

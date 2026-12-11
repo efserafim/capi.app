@@ -184,7 +184,7 @@ export async function requestPasswordReset(
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: getAuthCallbackUrl("/nova-senha"),
+    redirectTo: await getAuthCallbackUrl("/nova-senha"),
   });
 
   if (error) {
