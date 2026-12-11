@@ -1,8 +1,14 @@
 # Decisões do projeto
 
+## Branding do Início (2026-12-11)
+
+- Em Configurações → Perfil: logo substitui a capivara no círculo do banner; banner personalizado substitui a foto de fundo.
+- Coluna `profiles.banner_path` (migration `20261211194500_clinic_banner.sql`). Sem upload, mantém assets padrão `/brand/capi-coffee.jpg` e `/brand/welcome-studio.jpg`.
+
 ## Termos (texto + assinatura) (2026-12-11)
 
 - Todos os tipos (`consent`, `image_use`, `lgpd`) são modelos em texto editável no app; a paciente assina no canvas e o PDF sai via jsPDF.
+- Assinatura da profissional é opcional (`professional_signature_path`); migration `20261211193000_professional_term_signature.sql`.
 - Dá para criar vários termos de cada tipo em Configurações → Termos (lista + “Novo termo”).
 - Upload de PDF de procedimento foi descontinuado; colunas `source` / `pdf_path` / `signed_pdf_path` permanecem no banco só por compatibilidade com registros antigos.
 

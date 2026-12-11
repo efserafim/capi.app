@@ -3,6 +3,7 @@ import { InicioDashboard } from "@/features/dashboard/inicio-dashboard";
 import { getDashboardData } from "@/features/dashboard/queries";
 import { requireUser } from "@/features/patients/auth";
 import { DEFAULT_WHATSAPP_TEMPLATE } from "@/features/reminders/template";
+import { createSignedMediaUrl } from "@/lib/supabase/storage";
 import { formatLocalDateLabel, nowInSaoPaulo } from "@/lib/utils/datetime";
 
 export const metadata: Metadata = {
@@ -21,7 +22,11 @@ export default async function InicioPage() {
       .select("whatsapp_reminder_template")
       .eq("user_id", user.id)
       .maybeSingle(),
-    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("full_name, clinic_name, logo_path, banner_path")
+      .eq("id", user.id)
+      .maybeSingle(),
   ]);
 
   const fullName =
@@ -31,10 +36,22 @@ export default async function InicioPage() {
       : null);
   const firstName = fullName?.trim().split(/\s+/)[0] || "Profissional";
 
+  const [logoUrl, bannerUrl] = await Promise.all([
+    profile?.logo_path
+      ? createSignedMediaUrl(supabase, profile.logo_path)
+      : Promise.resolve(null),
+    profile?.banner_path
+      ? createSignedMediaUrl(supabase, profile.banner_path)
+      : Promise.resolve(null),
+  ]);
+
   return (
     <InicioDashboard
       firstName={firstName}
       todayLabel={formatLocalDateLabel(nowInSaoPaulo()).toUpperCase()}
+      logoUrl={logoUrl}
+      bannerUrl={bannerUrl}
+      clinicName={profile?.clinic_name}
       todayAppointments={dashboard.todayAppointments}
       tomorrowReminders={dashboard.tomorrowReminders}
       recentAppointments={dashboard.recentAppointments}

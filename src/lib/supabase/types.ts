@@ -35,6 +35,7 @@ export type Database = {
           clinic_name: string | null;
           phone: string | null;
           logo_path: string | null;
+          banner_path: string | null;
           role: ProfileRole;
           access_status: AccessStatus;
           access_note: string | null;
@@ -49,6 +50,7 @@ export type Database = {
           clinic_name?: string | null;
           phone?: string | null;
           logo_path?: string | null;
+          banner_path?: string | null;
           role?: ProfileRole;
           access_status?: AccessStatus;
           access_note?: string | null;
@@ -63,6 +65,7 @@ export type Database = {
           clinic_name?: string | null;
           phone?: string | null;
           logo_path?: string | null;
+          banner_path?: string | null;
           role?: ProfileRole;
           access_status?: AccessStatus;
           access_note?: string | null;
@@ -379,6 +382,7 @@ export type Database = {
           title: string;
           filled_content: string;
           signature_path: string | null;
+          professional_signature_path: string | null;
           signed_pdf_path: string | null;
           signed_at: string | null;
           created_at: string;
@@ -392,6 +396,7 @@ export type Database = {
           title: string;
           filled_content: string;
           signature_path?: string | null;
+          professional_signature_path?: string | null;
           signed_pdf_path?: string | null;
           signed_at?: string | null;
           created_at?: string;
@@ -405,6 +410,7 @@ export type Database = {
           title?: string;
           filled_content?: string;
           signature_path?: string | null;
+          professional_signature_path?: string | null;
           signed_pdf_path?: string | null;
           signed_at?: string | null;
           created_at?: string;

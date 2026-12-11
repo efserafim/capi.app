@@ -5,18 +5,40 @@ import { ArrowRight, CalendarDays } from "lucide-react";
 type WelcomeBannerProps = {
   firstName: string;
   todayLabel: string;
+  logoUrl?: string | null;
+  bannerUrl?: string | null;
+  clinicName?: string | null;
 };
 
-export function WelcomeBanner({ firstName, todayLabel }: WelcomeBannerProps) {
+export function WelcomeBanner({
+  firstName,
+  todayLabel,
+  logoUrl,
+  bannerUrl,
+  clinicName,
+}: WelcomeBannerProps) {
+  const avatarAlt = clinicName?.trim()
+    ? `Logo de ${clinicName.trim()}`
+    : "Logo do estúdio";
+
   return (
     <section className="animate-soft-rise relative overflow-hidden rounded-[2rem] border border-brand-100/80 bg-brand-50 text-ink-900 shadow-[0_20px_50px_rgba(163,78,64,0.08)]">
-      <Image
-        src="/brand/welcome-studio.jpg"
-        alt=""
-        fill
-        sizes="(max-width: 1024px) 100vw, 960px"
-        className="object-cover object-center opacity-35"
-      />
+      {bannerUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={bannerUrl}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-40"
+        />
+      ) : (
+        <Image
+          src="/brand/welcome-studio.jpg"
+          alt=""
+          fill
+          sizes="(max-width: 1024px) 100vw, 960px"
+          className="object-cover object-center opacity-35"
+        />
+      )}
       <div
         aria-hidden
         className="absolute inset-0 bg-gradient-to-r from-brand-50/95 via-brand-100/88 to-brand-100/55"
@@ -51,15 +73,24 @@ export function WelcomeBanner({ firstName, todayLabel }: WelcomeBannerProps) {
             aria-hidden
             className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.7)_0%,transparent_72%)]"
           />
-          <div className="relative h-full w-full overflow-hidden rounded-full shadow-[0_18px_40px_rgba(163,78,64,0.16)] ring-4 ring-card/80">
-            <Image
-              src="/brand/capi-coffee.jpg"
-              alt="Capivara da Capi tomando café"
-              fill
-              priority
-              sizes="(max-width: 640px) 112px, 208px"
-              className="scale-110 object-cover object-center"
-            />
+          <div className="relative h-full w-full overflow-hidden rounded-full bg-card shadow-[0_18px_40px_rgba(163,78,64,0.16)] ring-4 ring-card/80">
+            {logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoUrl}
+                alt={avatarAlt}
+                className="h-full w-full object-cover object-center"
+              />
+            ) : (
+              <Image
+                src="/brand/capi-coffee.jpg"
+                alt="Capivara da Capi tomando café"
+                fill
+                priority
+                sizes="(max-width: 640px) 112px, 208px"
+                className="scale-110 object-cover object-center"
+              />
+            )}
           </div>
         </div>
       </div>

@@ -4,8 +4,8 @@ const nextConfig: NextConfig = {
   // Auth com cookies exige renderização dinâmica previsível
   experimental: {
     serverActions: {
-      // Logo do estúdio (multipart) pode passar de 1 MB
-      bodySizeLimit: "3mb",
+      // Logo e banner do estúdio (multipart) podem passar de 1 MB
+      bodySizeLimit: "5mb",
     },
   },
   images: {

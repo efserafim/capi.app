@@ -99,14 +99,24 @@ export async function signPatientTerm(
   const patientId = String(formData.get("patient_id") ?? "");
   const templateId = String(formData.get("template_id") ?? "");
   const signatureDataUrl = String(formData.get("signature_data") ?? "");
+  const professionalDataUrl = String(
+    formData.get("professional_signature_data") ?? "",
+  );
 
   if (!patientId || !templateId || !signatureDataUrl.startsWith("data:image")) {
-    return { error: "Assinatura e modelo são obrigatórios." };
+    return { error: "Assinatura da paciente e modelo são obrigatórios." };
   }
 
   const signatureBytes = dataUrlToBytes(signatureDataUrl);
   if (!signatureBytes) {
-    return { error: "Assinatura inválida." };
+    return { error: "Assinatura da paciente inválida." };
+  }
+
+  const professionalBytes = professionalDataUrl.startsWith("data:image")
+    ? dataUrlToBytes(professionalDataUrl)
+    : null;
+  if (professionalDataUrl.startsWith("data:image") && !professionalBytes) {
+    return { error: "Assinatura da profissional inválida." };
   }
 
   const { supabase, user } = await requireUser();
@@ -156,6 +166,8 @@ export async function signPatientTerm(
   }
 
   const signaturePath = `${user.id}/${patientId}/signatures/${term.id}.png`;
+  let professionalPath: string | null = null;
+
   try {
     await uploadPatientMedia(
       supabase,
@@ -163,6 +175,16 @@ export async function signPatientTerm(
       new Blob([new Uint8Array(signatureBytes)], { type: "image/png" }),
       "image/png",
     );
+
+    if (professionalBytes) {
+      professionalPath = `${user.id}/${patientId}/signatures/${term.id}-profissional.png`;
+      await uploadPatientMedia(
+        supabase,
+        professionalPath,
+        new Blob([new Uint8Array(professionalBytes)], { type: "image/png" }),
+        "image/png",
+      );
+    }
   } catch {
     await supabase
       .from("patient_terms")
@@ -176,6 +198,7 @@ export async function signPatientTerm(
     .from("patient_terms")
     .update({
       signature_path: signaturePath,
+      professional_signature_path: professionalPath,
     })
     .eq("id", term.id)
     .eq("user_id", user.id);

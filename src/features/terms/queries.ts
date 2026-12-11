@@ -75,6 +75,12 @@ export async function listPatientTerms(patientId: string) {
       signatureUrl: term.signature_path
         ? await createSignedMediaUrl(supabase, term.signature_path)
         : null,
+      professionalSignatureUrl: term.professional_signature_path
+        ? await createSignedMediaUrl(
+            supabase,
+            term.professional_signature_path,
+          )
+        : null,
       signedPdfUrl: term.signed_pdf_path
         ? await createSignedMediaUrl(supabase, term.signed_pdf_path)
         : null,

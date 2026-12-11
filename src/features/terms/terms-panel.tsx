@@ -23,6 +23,7 @@ const initialState: TermActionState = {};
 
 type TermWithUrl = PatientTerm & {
   signatureUrl: string | null;
+  professionalSignatureUrl: string | null;
   signedPdfUrl: string | null;
 };
 
@@ -94,7 +95,8 @@ export function TermsPanel({
         <div>
           <CardTitle>Gerar e assinar termo</CardTitle>
           <CardDescription>
-            Escolha o modelo, confira o texto e colete a assinatura digital.
+            Escolha o modelo, confira o texto e colete as assinaturas. A da
+            profissional é opcional.
           </CardDescription>
         </div>
 
@@ -143,11 +145,22 @@ export function TermsPanel({
                 .replaceAll("{data}", "…")}
             </div>
 
-            <div>
-              <p className="mb-2 text-sm font-medium text-ink-700">
-                Assinatura digital da paciente
-              </p>
-              <SignaturePad />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="mb-2 text-sm font-medium text-ink-700">
+                  Assinatura da paciente *
+                </p>
+                <SignaturePad name="signature_data" />
+              </div>
+              <div>
+                <p className="mb-2 text-sm font-medium text-ink-700">
+                  Assinatura da profissional
+                  <span className="ml-1 font-normal text-ink-400">
+                    (opcional)
+                  </span>
+                </p>
+                <SignaturePad name="professional_signature_data" />
+              </div>
             </div>
 
             <Button type="submit" size="lg" loading={pending} className="w-full">
@@ -190,6 +203,7 @@ export function TermsPanel({
                       content: term.filled_content,
                       signedAt: term.signed_at,
                       signatureUrl: term.signatureUrl,
+                      professionalSignatureUrl: term.professionalSignatureUrl,
                       patientName,
                       clinicName,
                       clinicPhone,
@@ -204,14 +218,32 @@ export function TermsPanel({
               <p className="max-h-40 overflow-auto whitespace-pre-wrap text-sm text-ink-600">
                 {term.filled_content}
               </p>
-              {term.signatureUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={term.signatureUrl}
-                  alt="Assinatura"
-                  className="h-24 w-auto rounded-lg border border-ink-100 bg-card"
-                />
-              ) : null}
+              <div className="flex flex-wrap gap-4">
+                {term.signatureUrl ? (
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium text-ink-500">Paciente</p>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={term.signatureUrl}
+                      alt="Assinatura da paciente"
+                      className="h-20 w-auto rounded-lg border border-ink-100 bg-card"
+                    />
+                  </div>
+                ) : null}
+                {term.professionalSignatureUrl ? (
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium text-ink-500">
+                      Profissional
+                    </p>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={term.professionalSignatureUrl}
+                      alt="Assinatura da profissional"
+                      className="h-20 w-auto rounded-lg border border-ink-100 bg-card"
+                    />
+                  </div>
+                ) : null}
+              </div>
             </Card>
           ))
         )}

@@ -8,6 +8,7 @@ type ProfilePatch = {
   clinic_name?: string | null;
   phone?: string | null;
   logo_path?: string | null;
+  banner_path?: string | null;
   role?: ProfileRole;
   access_status?: AccessStatus;
   access_note?: string | null;
@@ -27,7 +28,7 @@ export async function replaceProfileRow(
   const { data: current } = await service
     .from("profiles")
     .select(
-      "id, full_name, clinic_name, phone, logo_path, role, access_status, access_note, liberated_at, liberated_by",
+      "id, full_name, clinic_name, phone, logo_path, banner_path, role, access_status, access_note, liberated_at, liberated_by",
     )
     .eq("id", userId)
     .maybeSingle();
@@ -40,6 +41,7 @@ export async function replaceProfileRow(
     clinic_name: patch.clinic_name ?? current?.clinic_name ?? null,
     phone: patch.phone ?? current?.phone ?? null,
     logo_path: patch.logo_path ?? current?.logo_path ?? null,
+    banner_path: patch.banner_path ?? current?.banner_path ?? null,
     role: patch.role ?? current?.role ?? "user",
     access_status: patch.access_status ?? current?.access_status ?? "pending",
     access_note:

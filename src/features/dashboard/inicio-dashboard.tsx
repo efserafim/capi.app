@@ -77,6 +77,9 @@ function KpiCard({
 export function InicioDashboard({
   firstName,
   todayLabel,
+  logoUrl,
+  bannerUrl,
+  clinicName,
   todayAppointments,
   tomorrowReminders,
   recentAppointments,
@@ -87,6 +90,9 @@ export function InicioDashboard({
 }: {
   firstName: string;
   todayLabel: string;
+  logoUrl?: string | null;
+  bannerUrl?: string | null;
+  clinicName?: string | null;
   todayAppointments: AppointmentWithRelations[];
   tomorrowReminders: AppointmentWithRelations[];
   recentAppointments: AppointmentWithRelations[];
@@ -115,7 +121,13 @@ export function InicioDashboard({
         </Link>
       </div>
 
-      <WelcomeBanner firstName={firstName} todayLabel={todayLabel} />
+      <WelcomeBanner
+        firstName={firstName}
+        todayLabel={todayLabel}
+        logoUrl={logoUrl}
+        bannerUrl={bannerUrl}
+        clinicName={clinicName}
+      />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard

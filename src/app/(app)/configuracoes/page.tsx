@@ -23,14 +23,19 @@ export default async function ConfiguracoesPage() {
       .maybeSingle(),
     supabase
       .from("profiles")
-      .select("full_name, clinic_name, phone, logo_path")
+      .select("full_name, clinic_name, phone, logo_path, banner_path")
       .eq("id", user.id)
       .maybeSingle(),
   ]);
 
-  const logoUrl = profile?.logo_path
-    ? await createSignedMediaUrl(supabase, profile.logo_path)
-    : null;
+  const [logoUrl, bannerUrl] = await Promise.all([
+    profile?.logo_path
+      ? createSignedMediaUrl(supabase, profile.logo_path)
+      : Promise.resolve(null),
+    profile?.banner_path
+      ? createSignedMediaUrl(supabase, profile.banner_path)
+      : Promise.resolve(null),
+  ]);
 
   const fullName =
     profile?.full_name ??
@@ -49,7 +54,7 @@ export default async function ConfiguracoesPage() {
         <div>
           <CardTitle>Perfil do estúdio</CardTitle>
           <CardDescription>
-            Aparece na barra lateral do app e no PDF dos termos da paciente.
+            Nome, logo (no lugar da capivara) e banner do Início.
           </CardDescription>
         </div>
         <ClinicProfileForm
@@ -57,6 +62,7 @@ export default async function ConfiguracoesPage() {
           clinicName={profile?.clinic_name ?? ""}
           phone={profile?.phone ?? ""}
           logoUrl={logoUrl}
+          bannerUrl={bannerUrl}
         />
         <Link
           href="/nova-senha"

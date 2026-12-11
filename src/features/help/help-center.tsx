@@ -45,7 +45,7 @@ const FAQS = [
   {
     question: "Como personalizo o PDF dos termos?",
     answer:
-      "Em Configurações → Termos, toque em Novo termo, escolha o tipo (procedimento, uso de imagem ou LGPD) e edite o texto. Variáveis: {nome}, {cpf}, {telefone}, {data}. Modelos ativos aparecem na ficha da paciente para assinar.",
+      "Em Configurações → Termos, toque em Novo termo, escolha o tipo e edite o texto. Na ficha, a paciente assina (obrigatório) e a profissional pode assinar também (opcional). O PDF sai com as duas assinaturas."
   },
   {
     question: "Criei a conta e não consigo entrar no painel",
