@@ -56,7 +56,7 @@ export default async function ConfiguracoesPage() {
         <div>
           <CardTitle>Perfil do estúdio</CardTitle>
           <CardDescription>
-            Nome, logo (no lugar da capivara) e banner do Início.
+            Nome, logo (no lugar da Capi) e banner do Início.
           </CardDescription>
         </div>
         <ClinicProfileForm

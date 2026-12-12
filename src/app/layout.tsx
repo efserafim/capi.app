@@ -63,7 +63,7 @@ export const metadata: Metadata = {
         url: APP_OG_IMAGE,
         width: 761,
         height: 761,
-        alt: "Capivara da Capi acenando",
+        alt: "Capi acenando",
       },
     ],
   },

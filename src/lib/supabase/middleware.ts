@@ -51,6 +51,8 @@ export async function updateSession(request: NextRequest) {
   const isAdminRoute = pathname.startsWith("/admin");
   const isPublicRoute =
     isLandingRoute ||
+    pathname.startsWith("/privacidade") ||
+    pathname.startsWith("/termos") ||
     pathname.startsWith("/auth/callback") ||
     pathname.startsWith("/icons") ||
     pathname.startsWith("/manifest") ||

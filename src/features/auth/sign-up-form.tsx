@@ -89,8 +89,21 @@ export function SignUpForm() {
           className="mt-1 h-4 w-4 shrink-0 rounded border-ink-300"
         />
         <span>
-          Li e aceito o uso da Capi para gestão do meu estúdio, com dados
-          protegidos conforme a LGPD.
+          Li e aceito os{" "}
+          <Link
+            href="/termos"
+            className="font-semibold text-brand-800 underline-offset-2 hover:underline"
+          >
+            Termos de uso
+          </Link>{" "}
+          e a{" "}
+          <Link
+            href="/privacidade"
+            className="font-semibold text-brand-800 underline-offset-2 hover:underline"
+          >
+            Política de privacidade
+          </Link>{" "}
+          da Capi, ciente de que anamnese e fotos são dados sensíveis pela LGPD.
         </span>
       </label>
 

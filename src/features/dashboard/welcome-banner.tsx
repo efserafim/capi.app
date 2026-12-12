@@ -84,7 +84,7 @@ export function WelcomeBanner({
             ) : (
               <Image
                 src="/brand/capi-coffee.jpg"
-                alt="Capivara da Capi tomando café"
+                alt="Capi tomando café"
                 fill
                 priority
                 sizes="(max-width: 640px) 112px, 208px"

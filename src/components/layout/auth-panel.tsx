@@ -38,7 +38,7 @@ export function AuthPanel({
               <div className="absolute inset-[3px] overflow-hidden rounded-full bg-card shadow-[0_18px_40px_rgba(58,42,36,0.18)] ring-4 ring-card">
                 <Image
                   src="/brand/capi-login.jpg"
-                  alt="Capivara da Capi fazendo joinha"
+                  alt="Capi fazendo joinha"
                   fill
                   priority
                   sizes="176px"

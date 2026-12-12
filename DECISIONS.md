@@ -1,5 +1,11 @@
 # Decisões do projeto
 
+## Refino da landing (2026-12-12)
+
+- Hero com prévia mobile do painel + Capi pequena no canto; CTAs terracota com texto branco.
+- `/privacidade` e `/termos` públicos (rascunho jurídico); links no rodapé e no cadastro.
+- Nomenclatura visível: sempre “Capi”, nunca “capivara”. Mockup usa `app.usecapi.app`.
+
 ## Recuperação de senha via Brevo (2026-12-12)
 
 - `requestPasswordReset` gera link `recovery` (admin `generateLink`) e envia HTML pela Brevo — mesmo padrão do cadastro.

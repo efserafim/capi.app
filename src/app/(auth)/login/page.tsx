@@ -33,7 +33,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       title="Acesse seu estúdio"
       description="Entre para acompanhar a rotina do seu estúdio."
       panelImage="/brand/capi-coffee.jpg"
-      panelAlt="Capivara da Capi tomando café"
+      panelAlt="Capi tomando café"
     >
       {resetOk ? (
         <p className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-800">

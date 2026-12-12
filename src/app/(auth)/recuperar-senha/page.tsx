@@ -12,7 +12,7 @@ export default function RecuperarSenhaPage() {
       title="Recupere sua senha"
       description="Informe seu e-mail e enviaremos um link para criar uma nova senha."
       panelImage="/brand/capi-estetico.jpg"
-      panelAlt="Capivara da Capi relaxando em procedimento estético"
+      panelAlt="Capi relaxando em procedimento estético"
     >
       <ForgotPasswordForm />
     </AuthSplitShell>

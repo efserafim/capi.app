@@ -12,7 +12,7 @@ export default function SignUpPage() {
       title="Crie sua conta"
       description="Preencha seus dados e do estúdio para começar a organizar pacientes, agenda e faturamento."
       panelImage="/brand/capi-login.jpg"
-      panelAlt="Capivara da Capi fazendo joinha"
+      panelAlt="Capi fazendo joinha"
     >
       <SignUpForm />
     </AuthSplitShell>

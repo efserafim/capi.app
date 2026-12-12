@@ -143,7 +143,7 @@ export function ClinicProfileForm({
           Logo do estúdio
         </span>
         <p className="text-xs leading-relaxed text-ink-500">
-          Substitui a capivara no círculo do banner de boas-vindas no Início.
+          Substitui a Capi no círculo do banner de boas-vindas no Início.
           Também aparece na barra lateral e no PDF dos termos.
         </p>
         {showCurrentLogo ? (

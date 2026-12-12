@@ -19,7 +19,7 @@ export function AuthSplitShell({
   description,
   children,
   panelImage = "/brand/capi-estetico.jpg",
-  panelAlt = "Capivara da Capi relaxando em procedimento estético",
+  panelAlt = "Capi relaxando em procedimento estético",
 }: AuthSplitShellProps) {
   return (
     <div className="grid min-h-dvh bg-surface lg:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)]">
