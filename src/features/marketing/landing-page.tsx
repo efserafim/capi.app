@@ -1,14 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  CalendarDays,
-  Check,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
 import { BrandLockup, Wordmark } from "@/components/brand/lion-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DashboardPreview } from "@/features/marketing/dashboard-preview";
+import {
+  AgendaMini,
+  FinanceMini,
+  PatientsMini,
+} from "@/features/marketing/feature-minis";
 import { HeroBrand } from "@/features/marketing/hero-brand";
 import { LandingMotion } from "@/features/marketing/landing-motion";
 import "@/features/marketing/landing-motion.css";
@@ -28,22 +28,28 @@ const PANEL_POINTS = [
 
 const FEATURES = [
   {
-    icon: CalendarDays,
+    key: "agenda",
     title: "Agenda",
     description:
       "Veja a semana em grade, acompanhe confirmações e remarque com poucos toques.",
+    Mini: AgendaMini,
+    featured: true,
   },
   {
-    icon: Users,
+    key: "pacientes",
     title: "Pacientes",
     description:
       "Ficha, anamnese, evolução e histórico clínico organizados por pessoa.",
+    Mini: PatientsMini,
+    featured: false,
   },
   {
-    icon: Wallet,
+    key: "financeiro",
     title: "Financeiro",
     description:
       "Faturamento do dia, resumo do mês e exportação em CSV quando precisar.",
+    Mini: FinanceMini,
+    featured: false,
   },
 ] as const;
 
@@ -94,6 +100,9 @@ const CTA_PRIMARY =
 const CTA_PRIMARY_LG =
   "lp-cta group/cta inline-flex h-12 min-h-12 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(163,78,64,0.22)] transition hover:bg-brand-800";
 
+const CTA_ON_BAND =
+  "lp-cta group/cta inline-flex h-12 min-h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#6b3229] shadow-[0_10px_24px_rgba(0,0,0,0.18)] transition hover:bg-[#faf6f3]";
+
 export function LandingPage() {
   return (
     <div className="min-h-dvh overflow-x-clip bg-surface text-ink-900">
@@ -139,16 +148,15 @@ export function LandingPage() {
 
       <main>
         <section className="px-4 pt-4 sm:px-6 sm:pt-8 lg:px-8">
-          {/* Sem overflow no card: overflow-x-clip força clip no Y e cria emenda no mascote */}
-          <div className="mx-auto max-w-6xl rounded-[1.75rem] border border-brand-100/80 bg-gradient-to-br from-card via-brand-50 to-brand-100/70 text-ink-900 shadow-card sm:rounded-[2.5rem] dark:border-ink-200/60 dark:from-card dark:via-brand-50 dark:to-ink-50">
-            <div className="grid items-center gap-8 px-5 py-7 sm:gap-10 sm:px-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-12 lg:py-16 xl:px-14">
+          <div className="lp-card mx-auto max-w-6xl rounded-[var(--lp-radius-lg)] border border-brand-100/80 bg-gradient-to-br from-card via-brand-50 to-brand-100/70 text-ink-900 sm:rounded-[2.5rem] dark:border-ink-200/60 dark:from-card dark:via-brand-50 dark:to-ink-50">
+            <div className="grid items-center gap-8 px-5 py-7 sm:gap-10 sm:px-10 sm:py-14 lg:grid-cols-[1.12fr_0.88fr] lg:gap-10 lg:px-12 lg:py-16 xl:px-14">
               <div className="min-w-0">
                 <p className="lp-hero-badge inline-flex items-center gap-2 rounded-full border border-brand-100 bg-card/70 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-ink-600 uppercase backdrop-blur-sm dark:border-ink-200 dark:bg-ink-50/80 dark:text-ink-500">
                   <span className="h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-400" />
                   Gestão para estúdios de estética
                 </p>
 
-                <h1 className="lp-hero-title font-welcome mt-4 max-w-xl text-[2.15rem] leading-[1.05] font-semibold tracking-tight text-ink-900 sm:mt-6 sm:text-[3.6rem] lg:text-[4rem]">
+                <h1 className="lp-hero-title font-welcome mt-4 max-w-[11.5ch] text-[2.35rem] leading-[1.08] font-semibold tracking-tight text-balance text-ink-900 sm:mt-6 sm:max-w-[10.5ch] sm:text-[3.35rem] lg:max-w-[11ch] lg:text-[3.75rem]">
                   Mais tempo para cuidar.
                 </h1>
 
@@ -171,7 +179,7 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="flex min-w-0 justify-center pb-6 lg:justify-end lg:pr-4 lg:pb-4">
+              <div className="flex min-w-0 justify-center pb-6 lg:justify-end lg:pr-2 lg:pb-4">
                 <HeroBrand />
               </div>
             </div>
@@ -180,7 +188,7 @@ export function LandingPage() {
 
         <section
           id="recursos"
-          className="lp-reveal scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="lp-reveal lp-section scroll-mt-24 px-4 sm:px-6 lg:px-8"
         >
           <div className="mx-auto max-w-6xl">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-brand-700 uppercase">
@@ -193,23 +201,41 @@ export function LandingPage() {
               Da marcação do horário ao fechamento do caixa.
             </p>
 
-            <div className="mt-10 grid gap-4 md:grid-cols-3">
+            <div className="mt-10 grid gap-4 md:grid-cols-2 md:grid-rows-2">
               {FEATURES.map((feature) => {
-                const Icon = feature.icon;
+                const Mini = feature.Mini;
                 return (
                   <article
-                    key={feature.title}
-                    className="lp-reveal-child lp-feature-card rounded-[1.5rem] border border-ink-100/80 bg-card p-6 shadow-card"
+                    key={feature.key}
+                    className={
+                      feature.featured
+                        ? "lp-reveal-child lp-feature-card lp-card flex flex-col border border-ink-100/80 bg-card p-5 sm:p-6 md:row-span-2"
+                        : "lp-reveal-child lp-feature-card lp-card flex flex-col border border-ink-100/80 bg-card p-5 sm:p-6"
+                    }
                   >
-                    <span className="lp-feature-icon inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 text-brand-800">
-                      <Icon className="h-5 w-5" aria-hidden />
-                    </span>
+                    <Mini />
                     <h3 className="mt-5 text-lg font-semibold text-ink-900">
                       {feature.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-ink-600 dark:text-ink-500">
                       {feature.description}
                     </p>
+                    {feature.featured && (
+                      <div className="mt-auto hidden pt-6 md:block" aria-hidden>
+                        <div className="rounded-[var(--lp-radius-sm)] border border-dashed border-brand-200/80 bg-brand-50/60 p-3 dark:bg-brand-50/40">
+                          <div className="flex gap-2">
+                            {["10:00", "11:30", "14:00"].map((time) => (
+                              <span
+                                key={time}
+                                className="inline-flex flex-1 items-center justify-center rounded-lg bg-card py-2 text-[10px] font-semibold text-ink-700 shadow-sm"
+                              >
+                                {time}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -219,7 +245,7 @@ export function LandingPage() {
 
         <section
           id="painel"
-          className="lp-reveal scroll-mt-24 border-y border-ink-100/80 bg-ink-50 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="lp-reveal lp-section lp-section-alt scroll-mt-24 border-y border-ink-100/80 px-4 sm:px-6 lg:px-8"
         >
           <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
             <div className="lp-reveal-child">
@@ -256,7 +282,7 @@ export function LandingPage() {
 
         <section
           id="como-funciona"
-          className="lp-reveal scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="lp-reveal lp-section scroll-mt-24 px-4 sm:px-6 lg:px-8"
         >
           <div className="mx-auto max-w-6xl">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-brand-700 uppercase">
@@ -266,27 +292,32 @@ export function LandingPage() {
               Como funciona
             </h2>
 
-            <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            <ol className="lp-steps mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
               {STEPS.map((step) => (
-                <article key={step.number} className="lp-reveal-child">
-                  <p className="text-4xl font-light tracking-tight text-brand-600/80">
+                <li
+                  key={step.number}
+                  className="lp-reveal-child relative z-[1] flex gap-4 md:flex-col md:gap-0"
+                >
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-brand-200 bg-surface text-sm font-semibold text-brand-800 md:mb-5">
                     {step.number}
-                  </p>
-                  <h3 className="mt-4 text-lg font-semibold text-ink-900">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-600 dark:text-ink-500">
-                    {step.description}
-                  </p>
-                </article>
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-semibold text-ink-900">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-600 dark:text-ink-500">
+                      {step.description}
+                    </p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
         <section
           id="duvidas"
-          className="lp-reveal scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="lp-reveal lp-section lp-section-alt scroll-mt-24 border-y border-ink-100/80 px-4 sm:px-6 lg:px-8"
         >
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <div className="lp-reveal-child">
@@ -301,41 +332,55 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="divide-y divide-ink-200/80">
+            <div className="space-y-2">
               {FAQS.map((item) => (
-                <div
+                <details
                   key={item.question}
-                  className="lp-reveal-child py-5 first:pt-0 last:pb-0"
+                  className="lp-reveal-child lp-faq lp-card group border border-ink-100/80 bg-card px-4 py-1 open:shadow-[var(--lp-shadow)]"
                 >
-                  <h3 className="text-base font-semibold text-ink-900">
-                    {item.question}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-600 dark:text-ink-500">
+                  <summary className="flex cursor-pointer items-center justify-between gap-3 py-3.5 text-left text-base font-semibold text-ink-900">
+                    <span>{item.question}</span>
+                    <ChevronDown
+                      className="lp-faq-chevron h-5 w-5 shrink-0 text-brand-700"
+                      aria-hidden
+                    />
+                  </summary>
+                  <p className="border-t border-ink-100/80 pb-4 pt-3 text-sm leading-relaxed text-ink-600 dark:border-ink-200 dark:text-ink-500">
                     {item.answer}
                   </p>
-                </div>
+                </details>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="lp-reveal px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 overflow-hidden rounded-[2rem] border border-brand-100 bg-gradient-to-br from-brand-50 to-brand-100 px-6 py-8 text-ink-900 shadow-card sm:flex-row sm:items-center sm:rounded-[2.25rem] sm:px-10 sm:py-10">
-            <div className="lp-reveal-child">
-              <h2 className="font-welcome text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
+        <section className="lp-reveal px-4 py-[var(--lp-section-y)] sm:px-6 lg:px-8">
+          <div className="lp-cta-band relative mx-auto flex max-w-6xl flex-col overflow-hidden rounded-[var(--lp-radius-lg)] px-6 py-10 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-10 sm:py-12 sm:pr-40">
+            <div className="lp-reveal-child relative z-[1] max-w-xl">
+              <h2 className="font-welcome text-3xl font-semibold tracking-tight text-[var(--lp-band-text)] sm:text-4xl">
                 Organize a rotina do seu estúdio
               </h2>
-              <p className="mt-2 max-w-md text-sm text-ink-700 dark:text-ink-600">
+              <p className="mt-2 max-w-md text-sm text-[var(--lp-band-muted)]">
                 Pacientes, agenda e faturamento com o jeito Capi.
               </p>
+              <Link
+                href="/cadastro"
+                className={`${CTA_ON_BAND} mt-6 inline-flex`}
+              >
+                Começar agora
+                <ArrowUpRight className="cta-arrow h-4 w-4" aria-hidden />
+              </Link>
             </div>
-            <Link
-              href="/cadastro"
-              className={`${CTA_PRIMARY_LG} lp-reveal-child shrink-0`}
-            >
-              Começar agora
-              <ArrowUpRight className="cta-arrow h-4 w-4" aria-hidden />
-            </Link>
+
+            <div className="pointer-events-none absolute -right-2 -bottom-3 z-0 h-36 w-36 sm:-right-1 sm:bottom-0 sm:h-44 sm:w-44 lg:right-4 lg:h-48 lg:w-48">
+              <Image
+                src="/brand/capi-wave-cutout.png"
+                alt=""
+                width={220}
+                height={220}
+                className="h-full w-full object-contain drop-shadow-[0_16px_32px_rgba(0,0,0,0.28)]"
+              />
+            </div>
           </div>
         </section>
       </main>

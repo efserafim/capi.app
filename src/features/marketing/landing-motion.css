@@ -1,5 +1,113 @@
-/* Motion da landing — só transform/opacity (exceto sombra no hover).
-   Sem .js-motion, tudo permanece visível (sem JS). */
+/* Tokens + motion da landing.
+   Sem .js-motion, animações ficam off e o conteúdo permanece visível. */
+
+:root {
+  --lp-section-y: 4rem;
+  --lp-section-y-lg: 5.5rem;
+  --lp-radius: 1.5rem;
+  --lp-radius-lg: 2rem;
+  --lp-radius-sm: 1rem;
+  --lp-radius-phone: 2rem;
+  --lp-shadow: var(--card-shadow);
+  --lp-shadow-chip: 0 12px 28px rgba(58, 42, 36, 0.12);
+  --lp-shadow-phone: 0 28px 60px rgba(58, 42, 36, 0.22);
+  --lp-band: #6b3229;
+  --lp-band-text: #faf6f3;
+  --lp-band-muted: rgba(250, 246, 243, 0.78);
+}
+
+.dark {
+  --lp-shadow-chip: 0 12px 28px rgba(0, 0, 0, 0.35);
+  --lp-shadow-phone: 0 28px 60px rgba(0, 0, 0, 0.45);
+  --lp-band: #5a2a23;
+  --lp-band-text: #faf6f3;
+  --lp-band-muted: rgba(250, 246, 243, 0.78);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --lp-section-y: 5rem;
+    --lp-section-y-lg: 6rem;
+  }
+}
+
+.lp-section {
+  padding-block: var(--lp-section-y);
+}
+
+.lp-section-alt {
+  background-color: var(--ink-50);
+  border-color: color-mix(in srgb, var(--ink-100) 80%, transparent);
+}
+
+.lp-card {
+  border-radius: var(--lp-radius);
+  box-shadow: var(--lp-shadow);
+}
+
+.lp-cta-band {
+  background: linear-gradient(135deg, var(--lp-band) 0%, #8c4035 100%);
+  color: var(--lp-band-text);
+}
+
+.lp-faq summary {
+  list-style: none;
+}
+
+.lp-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.lp-faq summary:focus-visible {
+  outline: 2px solid var(--brand-700);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+.lp-faq-chevron {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-faq[open] .lp-faq-chevron {
+  transform: rotate(180deg);
+}
+
+.lp-steps {
+  position: relative;
+}
+
+.lp-steps::before {
+  content: "";
+  position: absolute;
+  background: color-mix(in srgb, var(--brand-200) 85%, var(--brand-700));
+  z-index: 0;
+}
+
+@media (max-width: 767px) {
+  .lp-steps::before {
+    top: 1.1rem;
+    bottom: 1.1rem;
+    left: 1.1rem;
+    width: 2px;
+  }
+}
+
+@media (min-width: 768px) {
+  .lp-steps::before {
+    top: 1.15rem;
+    left: 12%;
+    right: 12%;
+    height: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-faq-chevron {
+    transition: none;
+  }
+}
+
+/* Motion — só transform/opacity (exceto sombra no hover). */
 
 @keyframes lp-rise {
   from {

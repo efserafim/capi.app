@@ -2,27 +2,25 @@ import Image from "next/image";
 import { Bell, CalendarCheck } from "lucide-react";
 import { DashboardPreview } from "@/features/marketing/dashboard-preview";
 
-/** Prévia do painel em celular, com a Capi apoiada no canto. */
+/** Prévia do painel em celular, com a Capi ao lado (fora da tela da agenda). */
 export function HeroBrand() {
   return (
-    <div className="relative mx-auto w-full max-w-[20rem] sm:max-w-[21rem] lg:ml-auto lg:max-w-[22rem]">
-      {/* Padding reserva espaço do mascote/chips — sem overflow no ancestral (evita emenda) */}
-      <div className="relative mx-auto w-[min(100%,17.5rem)] pb-8 pr-6 sm:w-[min(100%,18.5rem)] sm:pb-10 sm:pr-8">
+    <div className="relative mx-auto w-full max-w-[20rem] sm:max-w-[21.5rem] lg:ml-auto lg:max-w-[23rem]">
+      <div className="relative mx-auto w-[min(100%,17.5rem)] pb-10 pr-10 sm:w-[min(100%,18.5rem)] sm:pb-12 sm:pr-12">
         <div className="lp-phone-stage relative">
-          {/* Proporção de celular (~9:17): o conteúdo continua intacto, só é recortado */}
-          <div className="relative rounded-[2rem] border-[5px] border-ink-800 bg-ink-800 p-[5px] shadow-[0_28px_60px_rgba(58,42,36,0.22)] dark:border-ink-300">
-            <div className="relative aspect-[9/17] max-h-[28rem] overflow-hidden rounded-[1.55rem] bg-card sm:max-h-[30rem]">
+          <div className="relative rounded-[var(--lp-radius-phone)] border-[5px] border-ink-800 bg-ink-800 p-[5px] shadow-[var(--lp-shadow-phone)] dark:border-ink-300">
+            <div className="relative aspect-[9/17] max-h-[28rem] overflow-hidden rounded-[calc(var(--lp-radius-phone)-0.45rem)] bg-card sm:max-h-[30rem]">
               <DashboardPreview variant="phone" />
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface via-surface/70 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-surface via-surface/65 to-transparent"
               />
             </div>
           </div>
 
           <div
             aria-hidden
-            className="lp-float-chip lp-float-chip-a absolute -left-8 top-16 z-20 hidden max-w-[9.5rem] rounded-2xl border border-ink-100/90 bg-card px-3 py-2.5 shadow-[0_12px_28px_rgba(58,42,36,0.12)] md:block lg:-left-12"
+            className="lp-float-chip lp-float-chip-a absolute -left-8 top-14 z-20 hidden max-w-[9.5rem] rounded-[var(--lp-radius-sm)] border border-ink-100/90 bg-card px-3 py-2.5 shadow-[var(--lp-shadow-chip)] md:block lg:-left-12"
           >
             <div className="flex items-start gap-2">
               <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-800">
@@ -39,7 +37,7 @@ export function HeroBrand() {
 
           <div
             aria-hidden
-            className="lp-float-chip lp-float-chip-b absolute -right-2 top-[42%] z-20 hidden max-w-[10rem] rounded-2xl border border-ink-100/90 bg-card px-3 py-2.5 shadow-[0_12px_28px_rgba(58,42,36,0.12)] md:block lg:-right-4"
+            className="lp-float-chip lp-float-chip-b absolute -right-1 top-[38%] z-20 hidden max-w-[10rem] rounded-[var(--lp-radius-sm)] border border-ink-100/90 bg-card px-3 py-2.5 shadow-[var(--lp-shadow-chip)] md:block lg:-right-3"
           >
             <div className="flex items-start gap-2">
               <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800">
@@ -55,11 +53,12 @@ export function HeroBrand() {
           </div>
         </div>
 
-        <div className="lp-mascot pointer-events-auto absolute right-0 bottom-0 z-30 h-[5.5rem] w-[5.5rem] sm:h-24 sm:w-24">
+        {/* Fora da tela do app — só encosta na moldura, sem cobrir a agenda */}
+        <div className="lp-mascot pointer-events-auto absolute -right-1 -bottom-1 z-30 h-[5.25rem] w-[5.25rem] sm:right-0 sm:-bottom-2 sm:h-[5.75rem] sm:w-[5.75rem]">
           <div className="lp-mascot-tilt relative h-full w-full">
             <div
               aria-hidden
-              className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgba(255,244,220,0.95)_0%,rgba(240,213,206,0.45)_42%,transparent_72%)] blur-md"
+              className="absolute inset-[10%] rounded-full bg-[radial-gradient(circle,rgba(255,244,220,0.95)_0%,rgba(240,213,206,0.4)_42%,transparent_72%)] blur-md"
             />
             <Image
               src="/brand/capi-wave-cutout.png"

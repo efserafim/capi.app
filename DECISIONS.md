@@ -1,5 +1,13 @@
 # Decisões do projeto
 
+## Refino visual da landing (2026-12-12)
+
+- Hero: título com `max-w` em `ch` para quebrar em “Mais tempo / para cuidar.”; Capi fora da tela do mockup.
+- Recursos em bento (Agenda em destaque) com miniaturas HTML/CSS.
+- Passos com linha de progresso (vertical no mobile); FAQ em `details`/`summary`.
+- Faixa final terracota escura (`--lp-band`), botão branco e mascote na borda.
+- Tokens `--lp-*` em `landing-motion.css` (raio, sombra, padding de seção).
+
 ## Motion da landing (2026-12-12)
 
 - Só CSS + `IntersectionObserver` (`landing-motion.css` / `LandingMotion`); sem lib de motion.
