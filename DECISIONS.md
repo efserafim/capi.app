@@ -1,5 +1,13 @@
 # Decisões do projeto
 
+## TCLEs por procedimento (2026-12-12)
+
+- Biblioteca de 7 consentimentos clínicos (limpeza, peeling, microagulhamento, PEIM, toxina, bioestimulador, preenchimento labial), editáveis no app.
+- Perfil: `professional_title` e `professional_registry` entram no PDF e nas variáveis `{profissional}`, `{titulo_profissional}`, `{registro}`.
+- PDF redesenhado como TCLE (cabeçalho clínico, seções, duas assinaturas).
+- Botão “Modelos prontos” importa só os títulos que ainda faltam.
+- Migration: `20261212100000_professional_credentials.sql`.
+
 ## Branding do Início (2026-12-11)
 
 - Em Configurações → Perfil: logo substitui a capivara no círculo do banner; banner personalizado substitui a foto de fundo.

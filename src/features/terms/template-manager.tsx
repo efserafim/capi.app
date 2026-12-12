@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
 import {
   ArrowLeft,
   FileText,
+  Library,
   Plus,
   Shield,
   Sparkles,
@@ -11,10 +12,15 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  importProcedureLibrary,
   saveTermTemplate,
   type TermActionState,
 } from "@/features/terms/actions";
-import { DEFAULT_TERM_TEMPLATES } from "@/features/terms/defaults";
+import {
+  DEFAULT_IMAGE_USE_TEMPLATE,
+  DEFAULT_LGPD_TEMPLATE,
+  PROCEDURE_TERM_LIBRARY,
+} from "@/features/terms/defaults";
 import type { TermTemplateWithUrl } from "@/features/terms/queries";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
@@ -41,7 +47,7 @@ const TYPE_META: Record<
   consent: {
     label: "Procedimento",
     short: "Procedimento",
-    hint: "Consentimento do procedimento em texto",
+    hint: "TCLE por procedimento estético",
     icon: Stethoscope,
     tone: "from-[#F3E4DC] to-[#F7EFEA] text-[#8B4A3C]",
     badge: "bg-[#F0D5CE] text-[#7A3E34]",
@@ -64,17 +70,51 @@ const TYPE_META: Record<
   },
 };
 
+const VARIABLE_HINT =
+  "Variáveis: {nome}, {cpf}, {telefone}, {data}, {profissional}, {titulo_profissional}, {registro}";
+
 type View =
   | { kind: "list" }
   | { kind: "choose" }
-  | { kind: "form"; type: TermType; template?: TermTemplateWithUrl };
+  | { kind: "library" }
+  | {
+      kind: "form";
+      type: TermType;
+      template?: TermTemplateWithUrl;
+      presetTitle?: string;
+      presetBody?: string;
+    };
 
 function defaultBodyFor(type: TermType) {
-  return DEFAULT_TERM_TEMPLATES.find((item) => item.type === type)?.body ?? "";
+  if (type === "image_use") return DEFAULT_IMAGE_USE_TEMPLATE.body;
+  if (type === "lgpd") return DEFAULT_LGPD_TEMPLATE.body;
+  return `1. DESCRIÇÃO DO PROCEDIMENTO
+Descreva o procedimento aqui.
+
+2. RISCOS E REAÇÕES
+Liste os riscos.
+
+3. CONTRAINDICAÇÕES
+Liste as contraindicações.
+
+4. CUIDADOS PÓS-PROCEDIMENTO
+Liste os cuidados.
+
+Declaro que:
+• Recebi explicações claras sobre o procedimento, benefícios, riscos e cuidados necessários;
+• Tive oportunidade de esclarecer minhas dúvidas;
+• Informei corretamente minhas condições de saúde;
+• Estou ciente de que os resultados variam e que não há garantia de resultado.
+
+Profissional responsável: {profissional}
+Registro profissional: {registro}
+Data: {data}`;
 }
 
 function defaultTitleFor(type: TermType) {
-  return DEFAULT_TERM_TEMPLATES.find((item) => item.type === type)?.title ?? "";
+  if (type === "image_use") return DEFAULT_IMAGE_USE_TEMPLATE.title;
+  if (type === "lgpd") return DEFAULT_LGPD_TEMPLATE.title;
+  return "Novo procedimento";
 }
 
 export function TemplateManager({
@@ -89,11 +129,23 @@ export function TemplateManager({
 
   const [view, setView] = useState<View>({ kind: "list" });
   const [filter, setFilter] = useState<Filter>("all");
+  const [importPending, startImport] = useTransition();
 
   const [state, formAction, pending] = useActionState(
     saveTermTemplate,
     initialState,
   );
+
+  const missingLibraryCount = useMemo(() => {
+    const titles = new Set(
+      textTemplates
+        .filter((item) => item.type === "consent")
+        .map((item) => item.title.trim().toLowerCase()),
+    );
+    return PROCEDURE_TERM_LIBRARY.filter(
+      (item) => !titles.has(item.title.trim().toLowerCase()),
+    ).length;
+  }, [textTemplates]);
 
   const counts = useMemo(() => {
     return {
@@ -127,12 +179,28 @@ export function TemplateManager({
     if (state.error) toast.error(state.error);
   }, [state]);
 
+  function startCreate(type: TermType) {
+    if (type === "consent") {
+      setView({ kind: "library" });
+      return;
+    }
+    setView({ kind: "form", type });
+  }
+
+  function importLibrary() {
+    startImport(async () => {
+      const result = await importProcedureLibrary();
+      if (result.error) toast.error(result.error);
+      if (result.success) toast.success(result.success);
+    });
+  }
+
   if (view.kind === "choose") {
     return (
       <div className="space-y-5">
         <EditorChrome
           title="Novo termo"
-          description="Escolha o tipo. Depois edite o texto e as variáveis."
+          description="Escolha o tipo. Procedimento abre a biblioteca de TCLEs."
           onBack={() => setView({ kind: "list" })}
         />
         <div className="grid gap-3 sm:grid-cols-3">
@@ -143,7 +211,7 @@ export function TemplateManager({
               <button
                 key={type}
                 type="button"
-                onClick={() => setView({ kind: "form", type })}
+                onClick={() => startCreate(type)}
                 className="group flex min-h-[10rem] flex-col items-start gap-3 rounded-[1.5rem] border border-ink-100/80 bg-card p-5 text-left shadow-card transition hover:-translate-y-0.5 hover:border-brand-200"
               >
                 <span
@@ -168,6 +236,55 @@ export function TemplateManager({
     );
   }
 
+  if (view.kind === "library") {
+    return (
+      <div className="space-y-5">
+        <EditorChrome
+          title="TCLE de procedimento"
+          description="Use um modelo pronto ou comece do zero. Depois você edita o texto."
+          onBack={() => setView({ kind: "choose" })}
+        />
+        <Card className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <CardTitle className="text-base">Começar do zero</CardTitle>
+            <CardDescription>
+              Abre um rascunho com seções típicas de consentimento.
+            </CardDescription>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setView({ kind: "form", type: "consent" })}
+          >
+            Criar em branco
+          </Button>
+        </Card>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {PROCEDURE_TERM_LIBRARY.map((item) => (
+            <button
+              key={item.title}
+              type="button"
+              onClick={() =>
+                setView({
+                  kind: "form",
+                  type: "consent",
+                  presetTitle: item.title,
+                  presetBody: item.body,
+                })
+              }
+              className="rounded-[1.35rem] border border-ink-100/80 bg-card p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:border-brand-200"
+            >
+              <p className="text-sm font-semibold text-ink-900">{item.title}</p>
+              <p className="mt-1 line-clamp-2 text-xs text-ink-500">
+                {item.body.slice(0, 120)}…
+              </p>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   if (view.kind === "form") {
     const editing = view.template;
     const type = editing?.type ?? view.type;
@@ -177,7 +294,7 @@ export function TemplateManager({
       <div className="space-y-5">
         <EditorChrome
           title={editing ? `Editar — ${meta.label}` : `Novo — ${meta.label}`}
-          description="Texto do modelo. Variáveis: {nome}, {cpf}, {telefone}, {data}."
+          description={VARIABLE_HINT}
           onBack={() => setView({ kind: "list" })}
         />
         <Card>
@@ -188,18 +305,22 @@ export function TemplateManager({
             <input type="hidden" name="type" value={type} />
             <Input
               name="title"
-              label="Título"
-              defaultValue={editing?.title ?? defaultTitleFor(type)}
-              key={`title-${editing?.id ?? type}`}
+              label="Título / procedimento"
+              defaultValue={
+                editing?.title ?? view.presetTitle ?? defaultTitleFor(type)
+              }
+              key={`title-${editing?.id ?? view.presetTitle ?? type}`}
               required
             />
             <Textarea
               name="body"
-              label="Texto do modelo"
-              defaultValue={editing?.body ?? defaultBodyFor(type)}
-              key={`body-${editing?.id ?? type}`}
-              className="min-h-64"
-              hint="Variáveis: {nome}, {cpf}, {telefone}, {data}"
+              label="Texto do TCLE"
+              defaultValue={
+                editing?.body ?? view.presetBody ?? defaultBodyFor(type)
+              }
+              key={`body-${editing?.id ?? view.presetTitle ?? type}`}
+              className="min-h-80"
+              hint={VARIABLE_HINT}
               required
             />
             <label className="flex min-h-12 items-center gap-3 rounded-2xl border border-ink-100 bg-ink-50/70 px-4 text-sm font-medium">
@@ -262,10 +383,24 @@ export function TemplateManager({
             </Button>
           ))}
         </div>
-        <Button type="button" onClick={() => setView({ kind: "choose" })}>
-          <Plus className="h-4 w-4" />
-          Novo termo
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {missingLibraryCount > 0 ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              loading={importPending}
+              onClick={importLibrary}
+            >
+              <Library className="h-4 w-4" />
+              Modelos prontos ({missingLibraryCount})
+            </Button>
+          ) : null}
+          <Button type="button" onClick={() => setView({ kind: "choose" })}>
+            <Plus className="h-4 w-4" />
+            Novo termo
+          </Button>
+        </div>
       </div>
 
       {visible.length === 0 ? (
@@ -275,22 +410,25 @@ export function TemplateManager({
           </span>
           <CardTitle>Nenhum termo por aqui</CardTitle>
           <CardDescription className="max-w-sm">
-            {filter === "all"
-              ? "Crie o primeiro modelo para assinar com suas pacientes."
-              : `Ainda não há termos de ${TYPE_META[filter].label.toLowerCase()}.`}
+            Importe os TCLEs prontos ou crie o primeiro modelo.
           </CardDescription>
-          <Button
-            type="button"
-            className="mt-2"
-            onClick={() =>
-              filter === "all"
-                ? setView({ kind: "choose" })
-                : setView({ kind: "form", type: filter })
-            }
-          >
-            <Plus className="h-4 w-4" />
-            Criar termo
-          </Button>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            {missingLibraryCount > 0 ? (
+              <Button
+                type="button"
+                variant="secondary"
+                loading={importPending}
+                onClick={importLibrary}
+              >
+                <Library className="h-4 w-4" />
+                Adicionar modelos prontos
+              </Button>
+            ) : null}
+            <Button type="button" onClick={() => setView({ kind: "choose" })}>
+              <Plus className="h-4 w-4" />
+              Criar termo
+            </Button>
+          </div>
         </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -330,7 +468,6 @@ export function TemplateManager({
                     {template.active ? "Ativo" : "Inativo"}
                   </span>
                 </div>
-
                 <div className="min-w-0 space-y-2">
                   <p className="line-clamp-2 text-base font-semibold tracking-tight text-ink-900">
                     {template.title}

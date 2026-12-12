@@ -3,8 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/features/patients/auth";
+import { PROCEDURE_TERM_LIBRARY } from "@/features/terms/defaults";
 import { fillTermBody } from "@/features/terms/queries";
-import { uploadPatientMedia } from "@/lib/supabase/storage";
+import {
+  removePatientMedia,
+  uploadPatientMedia,
+} from "@/lib/supabase/storage";
 
 export type TermActionState = {
   error?: string;
@@ -92,6 +96,46 @@ export async function saveTermTemplate(
   return { success: "Modelo salvo." };
 }
 
+export async function importProcedureLibrary(): Promise<TermActionState> {
+  const { supabase, user } = await requireUser();
+  const { data: existing } = await supabase
+    .from("term_templates")
+    .select("title")
+    .eq("user_id", user.id)
+    .eq("type", "consent")
+    .eq("source", "text");
+
+  const existingTitles = new Set(
+    (existing ?? []).map((item) => item.title.trim().toLowerCase()),
+  );
+
+  const toInsert = PROCEDURE_TERM_LIBRARY.filter(
+    (item) => !existingTitles.has(item.title.trim().toLowerCase()),
+  ).map((item) => ({
+    user_id: user.id,
+    type: item.type,
+    title: item.title,
+    body: item.body,
+    source: "text" as const,
+    active: true,
+  }));
+
+  if (toInsert.length === 0) {
+    return { success: "Os modelos prontos de procedimento já estão na sua lista." };
+  }
+
+  const { error } = await supabase.from("term_templates").insert(toInsert);
+  if (error) {
+    return { error: "Não foi possível importar os modelos prontos." };
+  }
+
+  revalidatePath("/configuracoes/termos");
+  revalidatePath("/pacientes");
+  return {
+    success: `${toInsert.length} modelo(s) de procedimento adicionado(s).`,
+  };
+}
+
 export async function signPatientTerm(
   _prev: TermActionState,
   formData: FormData,
@@ -120,20 +164,26 @@ export async function signPatientTerm(
   }
 
   const { supabase, user } = await requireUser();
-  const [{ data: patient }, { data: template }] = await Promise.all([
-    supabase
-      .from("patients")
-      .select("id, name, cpf, phone")
-      .eq("user_id", user.id)
-      .eq("id", patientId)
-      .maybeSingle(),
-    supabase
-      .from("term_templates")
-      .select("*")
-      .eq("user_id", user.id)
-      .eq("id", templateId)
-      .maybeSingle(),
-  ]);
+  const [{ data: patient }, { data: template }, { data: profile }] =
+    await Promise.all([
+      supabase
+        .from("patients")
+        .select("id, name, cpf, phone, birth_date")
+        .eq("user_id", user.id)
+        .eq("id", patientId)
+        .maybeSingle(),
+      supabase
+        .from("term_templates")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("id", templateId)
+        .maybeSingle(),
+      supabase
+        .from("profiles")
+        .select("full_name, clinic_name, professional_title, professional_registry")
+        .eq("id", user.id)
+        .maybeSingle(),
+    ]);
 
   if (!patient || !template) {
     return { error: "Paciente ou modelo não encontrado." };
@@ -146,7 +196,11 @@ export async function signPatientTerm(
     };
   }
 
-  const filled = fillTermBody(template.body, patient);
+  const filled = fillTermBody(template.body, patient, {
+    name: profile?.full_name ?? profile?.clinic_name,
+    title: profile?.professional_title,
+    registry: profile?.professional_registry,
+  });
   const signedAt = new Date().toISOString();
   const { data: term, error } = await supabase
     .from("patient_terms")
@@ -205,4 +259,46 @@ export async function signPatientTerm(
 
   revalidatePath(`/pacientes/${patientId}/termos`);
   return { success: "Termo assinado e registrado." };
+}
+
+export async function deletePatientTerm(
+  termId: string,
+  patientId: string,
+): Promise<TermActionState> {
+  const { supabase, user } = await requireUser();
+  const { data: term } = await supabase
+    .from("patient_terms")
+    .select(
+      "id, signature_path, professional_signature_path, signed_pdf_path",
+    )
+    .eq("user_id", user.id)
+    .eq("patient_id", patientId)
+    .eq("id", termId)
+    .maybeSingle();
+
+  if (!term) {
+    return { error: "Termo não encontrado." };
+  }
+
+  const mediaPaths = [
+    term.signature_path,
+    term.professional_signature_path,
+    term.signed_pdf_path,
+  ].filter((path): path is string => Boolean(path));
+
+  await removePatientMedia(supabase, mediaPaths);
+
+  const { error } = await supabase
+    .from("patient_terms")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("patient_id", patientId)
+    .eq("id", termId);
+
+  if (error) {
+    return { error: "Não foi possível excluir o termo." };
+  }
+
+  revalidatePath(`/pacientes/${patientId}/termos`);
+  return { success: "Termo excluído." };
 }

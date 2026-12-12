@@ -27,12 +27,16 @@ export function ClinicProfileForm({
   fullName,
   clinicName,
   phone,
+  professionalTitle,
+  professionalRegistry,
   logoUrl,
   bannerUrl,
 }: {
   fullName: string;
   clinicName: string;
   phone: string;
+  professionalTitle: string;
+  professionalRegistry: string;
   logoUrl: string | null;
   bannerUrl: string | null;
 }) {
@@ -118,6 +122,20 @@ export function ClinicProfileForm({
         label="Telefone do estúdio"
         defaultValue={phone ? formatPhoneDisplay(phone) : ""}
         placeholder="(11) 98765-4321"
+      />
+      <Input
+        name="professionalTitle"
+        label="Título profissional"
+        defaultValue={professionalTitle}
+        placeholder="Ex.: Farmacêutica Esteta e Cosmetóloga"
+        hint="Aparece no cabeçalho do termo de consentimento."
+      />
+      <Input
+        name="professionalRegistry"
+        label="Registro profissional"
+        defaultValue={professionalRegistry}
+        placeholder="Ex.: 32108/CRF-RF"
+        hint="CRF, CRM ou outro registro usado nos TCLEs."
       />
 
       <div className="space-y-2">

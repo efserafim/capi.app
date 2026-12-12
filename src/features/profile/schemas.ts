@@ -26,6 +26,18 @@ export const clinicProfileSchema = z.object({
       }
       return digits;
     }),
+  professionalTitle: z
+    .string()
+    .trim()
+    .max(160, "Título profissional muito longo")
+    .optional()
+    .transform((value) => (value ? value : null)),
+  professionalRegistry: z
+    .string()
+    .trim()
+    .max(80, "Registro profissional muito longo")
+    .optional()
+    .transform((value) => (value ? value : null)),
 });
 
 export type ClinicProfileInput = z.infer<typeof clinicProfileSchema>;

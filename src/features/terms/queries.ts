@@ -95,6 +95,11 @@ export function fillTermBody(
     cpf: string | null;
     phone: string;
   },
+  professional?: {
+    name?: string | null;
+    title?: string | null;
+    registry?: string | null;
+  },
 ) {
   const today = new Intl.DateTimeFormat("pt-BR", {
     timeZone: "America/Sao_Paulo",
@@ -104,5 +109,17 @@ export function fillTermBody(
     .replaceAll("{nome}", patient.name)
     .replaceAll("{cpf}", patient.cpf ?? "não informado")
     .replaceAll("{telefone}", patient.phone)
-    .replaceAll("{data}", today);
+    .replaceAll("{data}", today)
+    .replaceAll(
+      "{profissional}",
+      professional?.name?.trim() || "profissional responsável",
+    )
+    .replaceAll(
+      "{titulo_profissional}",
+      professional?.title?.trim() || "—",
+    )
+    .replaceAll(
+      "{registro}",
+      professional?.registry?.trim() || "não informado",
+    );
 }

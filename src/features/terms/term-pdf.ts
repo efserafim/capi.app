@@ -5,7 +5,6 @@ import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
 import { formatDateTime } from "@/lib/utils/datetime";
 import { formatPhoneDisplay } from "@/lib/utils/phone";
 
-/** Paleta Lion Care — areia, cacau, blush, terracota */
 const CACAU = [58, 42, 36] as const;
 const MUTED = [122, 100, 92] as const;
 const TERRACOTA = [163, 78, 64] as const;
@@ -16,8 +15,10 @@ const LINE = [224, 208, 200] as const;
 const WHITE = [255, 255, 255] as const;
 
 const MARGIN_X = 48;
-const HEADER_H = 108;
+const HEADER_H = 118;
 const FOOTER_SAFE = 56;
+
+const SECTION_RE = /^(\d+\.\s+.+|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9\s\-–—:]{8,})$/;
 
 export async function downloadTermPdf(input: {
   title: string;
@@ -26,9 +27,14 @@ export async function downloadTermPdf(input: {
   signatureUrl: string | null;
   professionalSignatureUrl?: string | null;
   patientName: string;
+  patientCpf?: string | null;
+  patientBirthDate?: string | null;
   clinicName?: string | null;
   clinicPhone?: string | null;
   logoUrl?: string | null;
+  professionalName?: string | null;
+  professionalTitle?: string | null;
+  professionalRegistry?: string | null;
 }) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -36,10 +42,14 @@ export async function downloadTermPdf(input: {
   const contentWidth = pageWidth - MARGIN_X * 2;
   const contentBottom = pageHeight - FOOTER_SAFE;
   const studioName = input.clinicName?.trim() || APP_NAME;
+  const professionalName =
+    input.professionalName?.trim() || studioName;
+  const professionalTitle =
+    input.professionalTitle?.trim() || APP_TAGLINE;
+  const professionalRegistry = input.professionalRegistry?.trim() || "";
   const studioPhone = input.clinicPhone
     ? formatPhoneDisplay(input.clinicPhone)
     : "";
-  const tagline = input.clinicName?.trim() ? APP_TAGLINE : "Gestão de Estética";
 
   let logo: string | null = null;
   try {
@@ -54,15 +64,14 @@ export async function downloadTermPdf(input: {
 
     doc.setFillColor(...AREIA);
     doc.rect(0, 0, pageWidth, HEADER_H, "F");
-
     doc.setFillColor(...BLUSH);
     doc.rect(0, HEADER_H - 8, pageWidth, 8, "F");
     doc.setFillColor(...TERRACOTA);
     doc.rect(0, HEADER_H - 2.5, pageWidth, 2.5, "F");
 
-    const logoSize = 54;
+    const logoSize = 52;
     const logoX = MARGIN_X;
-    const logoY = (HEADER_H - 8 - logoSize) / 2;
+    const logoY = 22;
 
     if (logo) {
       doc.setFillColor(...BLUSH);
@@ -70,35 +79,44 @@ export async function downloadTermPdf(input: {
       doc.addImage(logo, "PNG", logoX, logoY, logoSize, logoSize);
     }
 
-    const textX = logo ? logoX + logoSize + 16 : MARGIN_X;
-    const textCenterY = logoY + logoSize / 2;
-
+    const textX = logo ? logoX + logoSize + 14 : MARGIN_X;
     doc.setTextColor(...CACAU);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(18);
-    doc.text(studioName, textX, textCenterY - 6);
+    doc.setFontSize(15);
+    doc.text(professionalName, textX, logoY + 16);
 
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
+    doc.setFontSize(8.5);
     doc.setTextColor(...MUTED);
-    doc.text(tagline, textX, textCenterY + 10);
+    const titleLines = doc.splitTextToSize(
+      professionalTitle,
+      contentWidth - (logo ? logoSize + 14 : 0) - 110,
+    ) as string[];
+    doc.text(titleLines.slice(0, 2), textX, logoY + 32);
 
-    const badgeLabel = "Termo assinado";
+    if (professionalRegistry) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(...TERRACOTA);
+      doc.text(`Registro: ${professionalRegistry}`, textX, logoY + 52);
+    }
+
+    const badgeLabel = "TCLE";
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
-    const badgeW = doc.getTextWidth(badgeLabel) + 22;
-    const badgeH = 26;
+    const badgeW = 48;
+    const badgeH = 22;
     const badgeX = pageWidth - MARGIN_X - badgeW;
-    const badgeY = textCenterY - badgeH / 2;
-
+    const badgeY = logoY + 8;
     doc.setFillColor(...WHITE);
-    doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 13, 13, "F");
+    doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 11, 11, "F");
     doc.setDrawColor(...BLUSH);
     doc.setLineWidth(1);
-    doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 13, 13, "S");
-
+    doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 11, 11, "S");
     doc.setTextColor(...TERRACOTA);
-    doc.text(badgeLabel, badgeX + badgeW / 2, badgeY + 17, { align: "center" });
+    doc.text(badgeLabel, badgeX + badgeW / 2, badgeY + 14.5, {
+      align: "center",
+    });
 
     if (studioPhone) {
       doc.setFont("helvetica", "normal");
@@ -120,7 +138,11 @@ export async function downloadTermPdf(input: {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
     doc.setTextColor(...MUTED);
-    doc.text(`${studioName}  ·  documento confidencial`, MARGIN_X, footerY);
+    doc.text(
+      `${studioName}  ·  termo de consentimento`,
+      MARGIN_X,
+      footerY,
+    );
     doc.setFont("helvetica", "bold");
     doc.setTextColor(...TERRACOTA);
     doc.text(`${pageIndex} / ${pageCount}`, pageWidth - MARGIN_X, footerY, {
@@ -131,7 +153,7 @@ export async function downloadTermPdf(input: {
   const newPage = () => {
     doc.addPage();
     paintChrome();
-    return HEADER_H + 32;
+    return HEADER_H + 28;
   };
 
   const ensure = (y: number, needed: number) => {
@@ -140,86 +162,111 @@ export async function downloadTermPdf(input: {
   };
 
   paintChrome();
-  let y = HEADER_H + 32;
+  let y = HEADER_H + 28;
 
-  doc.setTextColor(...CACAU);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(20);
-  const titleLines = doc.splitTextToSize(input.title, contentWidth) as string[];
-  doc.text(titleLines, MARGIN_X, y);
-  y += titleLines.length * 24 + 4;
+  doc.setFontSize(13);
+  doc.setTextColor(...TERRACOTA);
+  doc.text("TERMO DE CONSENTIMENTO LIVRE E ESCLARECIDO", MARGIN_X, y);
+  y += 18;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(...CACAU);
+  const procedureLines = doc.splitTextToSize(
+    `Procedimento: ${input.title}`,
+    contentWidth,
+  ) as string[];
+  doc.text(procedureLines, MARGIN_X, y);
+  y += procedureLines.length * 18 + 10;
 
   doc.setDrawColor(...TERRACOTA);
-  doc.setLineWidth(1.2);
-  doc.line(MARGIN_X, y, MARGIN_X + 40, y);
+  doc.setLineWidth(1.1);
+  doc.line(MARGIN_X, y, MARGIN_X + 36, y);
   doc.setDrawColor(...BLUSH);
   doc.setLineWidth(3);
-  doc.line(MARGIN_X + 44, y, MARGIN_X + 72, y);
-  y += 20;
+  doc.line(MARGIN_X + 40, y, MARGIN_X + 68, y);
+  y += 16;
 
-  const metaH = 70;
+  const metaH = 78;
   doc.setFillColor(...WHITE);
-  doc.roundedRect(MARGIN_X, y, contentWidth, metaH, 14, 14, "F");
+  doc.roundedRect(MARGIN_X, y, contentWidth, metaH, 12, 12, "F");
   doc.setDrawColor(...LINE);
   doc.setLineWidth(0.6);
-  doc.roundedRect(MARGIN_X, y, contentWidth, metaH, 14, 14, "S");
-
+  doc.roundedRect(MARGIN_X, y, contentWidth, metaH, 12, 12, "S");
   doc.setFillColor(...BLUSH);
-  doc.roundedRect(MARGIN_X, y, 5, metaH, 2, 2, "F");
+  doc.roundedRect(MARGIN_X, y, 4, metaH, 2, 2, "F");
 
-  const half = contentWidth / 2;
+  const col2 = MARGIN_X + contentWidth / 2 + 8;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7);
   doc.setTextColor(...TERRACOTA);
-  doc.text("PACIENTE", MARGIN_X + 20, y + 22);
-  doc.text("DATA DO ACEITE", MARGIN_X + half + 10, y + 22);
+  doc.text("PACIENTE", MARGIN_X + 16, y + 18);
+  doc.text("CPF", col2, y + 18);
+  doc.text("DATA DO ACEITE", MARGIN_X + 16, y + 48);
+  doc.text("PROFISSIONAL", col2, y + 48);
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
+  doc.setFontSize(11);
   doc.setTextColor(...CACAU);
-  doc.text(input.patientName, MARGIN_X + 20, y + 44);
+  doc.text(input.patientName, MARGIN_X + 16, y + 34);
+  doc.setFontSize(10);
+  doc.text(input.patientCpf?.trim() || "—", col2, y + 34);
   doc.text(
-    input.signedAt ? formatDateTime(input.signedAt) : "Aguardando assinatura",
-    MARGIN_X + half + 10,
-    y + 44,
+    input.signedAt ? formatDateTime(input.signedAt) : "Aguardando",
+    MARGIN_X + 16,
+    y + 64,
   );
-  y += metaH + 26;
+  const profShort = doc.splitTextToSize(professionalName, contentWidth / 2 - 24) as string[];
+  doc.text(profShort[0] ?? professionalName, col2, y + 64);
+  y += metaH + 22;
 
-  const paragraphs = input.content
+  const rawParagraphs = input.content
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
 
-  for (const paragraph of paragraphs) {
-    const lines = doc.splitTextToSize(paragraph, contentWidth) as string[];
-    const blockHeight = lines.length * 17 + 14;
-    y = ensure(y, blockHeight);
+  for (const paragraph of rawParagraphs) {
+    const isSection =
+      SECTION_RE.test(paragraph) ||
+      /^\d+\.\s/.test(paragraph) ||
+      paragraph === "Declaro que:";
 
+    if (isSection) {
+      y = ensure(y, 28);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(...TERRACOTA);
+      const heading = doc.splitTextToSize(paragraph, contentWidth) as string[];
+      doc.text(heading, MARGIN_X, y);
+      y += heading.length * 14 + 8;
+      continue;
+    }
+
+    const lines = doc.splitTextToSize(paragraph, contentWidth) as string[];
+    const blockHeight = lines.length * 15 + 10;
+    y = ensure(y, blockHeight);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(11);
+    doc.setFontSize(10);
     doc.setTextColor(...CACAU);
-    doc.text(lines, MARGIN_X, y, { lineHeightFactor: 1.55 });
+    doc.text(lines, MARGIN_X, y, { lineHeightFactor: 1.45 });
     y += blockHeight;
   }
 
   const hasProfessional = Boolean(input.professionalSignatureUrl);
-  const gap = 16;
+  const gap = 14;
   const sigW = hasProfessional
     ? (contentWidth - gap) / 2
     : Math.min(280, contentWidth);
   const sigH = 108;
 
-  y = ensure(y, 176);
+  y = ensure(y, 170);
   y += 8;
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(...TERRACOTA);
-  doc.text(
-    hasProfessional ? "ASSINATURAS DIGITAIS" : "ASSINATURA DIGITAL",
-    MARGIN_X,
-    y,
-  );
+  doc.text("ASSINATURAS", MARGIN_X, y);
   y += 14;
 
   async function drawSignatureBox(
@@ -229,40 +276,39 @@ export async function downloadTermPdf(input: {
     url: string | null | undefined,
   ) {
     doc.setFillColor(...WHITE);
-    doc.roundedRect(x, y, sigW, sigH, 14, 14, "F");
+    doc.roundedRect(x, y, sigW, sigH, 12, 12, "F");
     doc.setDrawColor(...LINE);
     doc.setLineWidth(0.7);
-    doc.roundedRect(x, y, sigW, sigH, 14, 14, "S");
-
+    doc.roundedRect(x, y, sigW, sigH, 12, 12, "S");
     doc.setFillColor(...AREIA);
-    doc.roundedRect(x + 1, y + sigH - 24, sigW - 2, 23, 0, 0, "F");
+    doc.rect(x + 1, y + sigH - 24, sigW - 2, 23, "F");
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7);
     doc.setTextColor(...TERRACOTA);
-    doc.text(label, x + 14, y + 16);
+    doc.text(label, x + 12, y + 16);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
     doc.setTextColor(...MUTED);
-    const nameLines = doc.splitTextToSize(name, sigW - 28) as string[];
-    doc.text(nameLines[0] ?? name, x + 14, y + sigH - 9);
+    const nameLines = doc.splitTextToSize(name, sigW - 24) as string[];
+    doc.text(nameLines[0] ?? name, x + 12, y + sigH - 9);
 
     if (url) {
       try {
         const dataUrl = await loadImage(url);
-        doc.addImage(dataUrl, "PNG", x + 16, y + 24, sigW - 32, 50);
+        doc.addImage(dataUrl, "PNG", x + 14, y + 24, sigW - 28, 50);
       } catch {
         doc.setFont("helvetica", "italic");
         doc.setFontSize(8);
         doc.setTextColor(...MUTED);
-        doc.text("Assinatura indisponível", x + 16, y + 54);
+        doc.text("Assinatura indisponível", x + 14, y + 54);
       }
     } else {
       doc.setFont("helvetica", "italic");
       doc.setFontSize(8);
       doc.setTextColor(...MUTED);
-      doc.text("Sem assinatura", x + 16, y + 54);
+      doc.text("Sem assinatura", x + 14, y + 54);
     }
   }
 
@@ -277,17 +323,17 @@ export async function downloadTermPdf(input: {
     await drawSignatureBox(
       MARGIN_X + sigW + gap,
       "PROFISSIONAL",
-      studioName,
+      professionalName,
       input.professionalSignatureUrl,
     );
   }
 
-  y += sigH + 20;
+  y += sigH + 18;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(...MUTED);
   const legal = input.signedAt
-    ? `Aceite registrado eletronicamente em ${formatDateTime(input.signedAt)}. Este arquivo conserva o texto apresentado e a(s) assinatura(s) feita(s) na tela.`
+    ? `Aceite registrado eletronicamente em ${formatDateTime(input.signedAt)}. Este arquivo conserva o texto do TCLE e a(s) assinatura(s) feita(s) na tela.`
     : "Este arquivo conserva o texto do termo. A assinatura ainda não foi registrada.";
   const legalLines = doc.splitTextToSize(legal, contentWidth) as string[];
   y = ensure(y, legalLines.length * 11 + 4);
@@ -305,7 +351,7 @@ export async function downloadTermPdf(input: {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  doc.save(`capi-${slug || "termo"}.pdf`);
+  doc.save(`capi-tcle-${slug || "termo"}.pdf`);
 }
 
 function loadImage(url: string) {
@@ -350,7 +396,6 @@ function loadCircularImage(url: string, size = 256) {
       context.clip();
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, size, size);
-
       const src = Math.min(image.naturalWidth || size, image.naturalHeight || size);
       const sx = ((image.naturalWidth || size) - src) / 2;
       const sy = ((image.naturalHeight || size) - src) / 2;

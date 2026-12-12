@@ -84,6 +84,8 @@ export async function updateClinicProfile(
     fullName: formString(formData, "fullName"),
     clinicName: formString(formData, "clinicName"),
     phone: formString(formData, "phone"),
+    professionalTitle: formString(formData, "professionalTitle"),
+    professionalRegistry: formString(formData, "professionalRegistry"),
   });
 
   if (!parsed.success) {
@@ -124,6 +126,8 @@ export async function updateClinicProfile(
     full_name: parsed.data.fullName,
     clinic_name: parsed.data.clinicName,
     phone: parsed.data.phone,
+    professional_title: parsed.data.professionalTitle,
+    professional_registry: parsed.data.professionalRegistry,
     logo_path: logoResult.path,
     banner_path: bannerResult.path,
   });

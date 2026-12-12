@@ -25,7 +25,7 @@ export default async function TermosConfigPage() {
         <div className="mt-3">
           <PageHeader
             title="Termos"
-            description="Crie novos modelos em texto e organize o que a paciente assina na ficha."
+            description="TCLEs por procedimento, uso de imagem e LGPD. Importe os modelos prontos ou crie os seus."
           />
         </div>
       </div>

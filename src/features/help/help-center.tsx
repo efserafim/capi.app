@@ -45,7 +45,7 @@ const FAQS = [
   {
     question: "Como personalizo o PDF dos termos?",
     answer:
-      "Em Configurações → Termos, toque em Novo termo, escolha o tipo e edite o texto. Na ficha, a paciente assina (obrigatório) e a profissional pode assinar também (opcional). O PDF sai com as duas assinaturas."
+      "Em Configurações → Termos, use Modelos prontos (limpeza, peeling, PEIM, botox…) ou crie um TCLE. Em Perfil, preencha título e registro profissional. Na ficha, a paciente assina e a profissional pode assinar; o PDF sai no formato de consentimento."
   },
   {
     question: "Criei a conta e não consigo entrar no painel",

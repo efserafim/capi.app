@@ -36,6 +36,8 @@ export type Database = {
           phone: string | null;
           logo_path: string | null;
           banner_path: string | null;
+          professional_title: string | null;
+          professional_registry: string | null;
           role: ProfileRole;
           access_status: AccessStatus;
           access_note: string | null;
@@ -51,6 +53,8 @@ export type Database = {
           phone?: string | null;
           logo_path?: string | null;
           banner_path?: string | null;
+          professional_title?: string | null;
+          professional_registry?: string | null;
           role?: ProfileRole;
           access_status?: AccessStatus;
           access_note?: string | null;
@@ -66,6 +70,8 @@ export type Database = {
           phone?: string | null;
           logo_path?: string | null;
           banner_path?: string | null;
+          professional_title?: string | null;
+          professional_registry?: string | null;
           role?: ProfileRole;
           access_status?: AccessStatus;
           access_note?: string | null;

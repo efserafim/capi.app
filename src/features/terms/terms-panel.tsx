@@ -1,9 +1,16 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
-import { FileDown } from "lucide-react";
+import {
+  useActionState,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
+import { FileDown, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  deletePatientTerm,
   signPatientTerm,
   type TermActionState,
 } from "@/features/terms/actions";
@@ -38,27 +45,56 @@ function downloadFromUrl(url: string, filename: string) {
   anchor.remove();
 }
 
+function previewBody(
+  body: string,
+  patientName: string,
+  professionalName: string,
+  professionalTitle: string,
+  professionalRegistry: string,
+) {
+  return body
+    .replaceAll("{nome}", patientName)
+    .replaceAll("{cpf}", "…")
+    .replaceAll("{telefone}", "…")
+    .replaceAll("{data}", "…")
+    .replaceAll("{profissional}", professionalName || "…")
+    .replaceAll("{titulo_profissional}", professionalTitle || "…")
+    .replaceAll("{registro}", professionalRegistry || "…");
+}
+
 export function TermsPanel({
   patientId,
   patientName,
+  patientCpf,
+  patientBirthDate,
   templates,
   terms,
   clinicName,
   clinicPhone,
   logoUrl,
+  professionalName,
+  professionalTitle,
+  professionalRegistry,
 }: {
   patientId: string;
   patientName: string;
+  patientCpf?: string | null;
+  patientBirthDate?: string | null;
   templates: TermTemplateWithUrl[];
   terms: TermWithUrl[];
   clinicName?: string | null;
   clinicPhone?: string | null;
   logoUrl?: string | null;
+  professionalName?: string | null;
+  professionalTitle?: string | null;
+  professionalRegistry?: string | null;
 }) {
   const [state, formAction, pending] = useActionState(
     signPatientTerm,
     initialState,
   );
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deletePending, startDelete] = useTransition();
   const activeTemplates = useMemo(
     () =>
       templates.filter(
@@ -89,21 +125,32 @@ export function TermsPanel({
     (template) => template.id === selected,
   );
 
+  const pdfExtras = {
+    patientCpf,
+    patientBirthDate,
+    clinicName,
+    clinicPhone,
+    logoUrl,
+    professionalName,
+    professionalTitle,
+    professionalRegistry,
+  };
+
   return (
     <div className="space-y-4">
       <Card className="space-y-4">
         <div>
           <CardTitle>Gerar e assinar termo</CardTitle>
           <CardDescription>
-            Escolha o modelo, confira o texto e colete as assinaturas. A da
-            profissional é opcional.
+            TCLE com seções clínicas. A assinatura da paciente é obrigatória; a
+            da profissional é opcional.
           </CardDescription>
         </div>
 
         {activeTemplates.length === 0 ? (
           <EmptyState
             title="Nenhum modelo ativo"
-            description="Crie ou ative modelos em Configurações → Termos."
+            description="Em Configurações → Termos, importe os modelos prontos ou crie um TCLE."
           />
         ) : (
           <form action={formAction} className="space-y-4">
@@ -137,12 +184,14 @@ export function TermsPanel({
               })}
             </Select>
 
-            <div className="rounded-xl bg-ink-50 p-4 text-sm whitespace-pre-wrap text-ink-700">
-              {(selectedTemplate?.body ?? "")
-                .replaceAll("{nome}", patientName)
-                .replaceAll("{cpf}", "…")
-                .replaceAll("{telefone}", "…")
-                .replaceAll("{data}", "…")}
+            <div className="max-h-80 overflow-auto rounded-xl border border-ink-100 bg-ink-50 p-4 text-sm whitespace-pre-wrap text-ink-700">
+              {previewBody(
+                selectedTemplate?.body ?? "",
+                patientName,
+                professionalName ?? "",
+                professionalTitle ?? "",
+                professionalRegistry ?? "",
+              )}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -186,34 +235,63 @@ export function TermsPanel({
                       : "Sem assinatura"}
                   </p>
                 </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    if (term.signedPdfUrl) {
-                      downloadFromUrl(
-                        term.signedPdfUrl,
-                        `capi-${term.title.toLowerCase().replace(/\s+/g, "-")}.pdf`,
-                      );
-                      return;
-                    }
-                    void downloadTermPdf({
-                      title: term.title,
-                      content: term.filled_content,
-                      signedAt: term.signed_at,
-                      signatureUrl: term.signatureUrl,
-                      professionalSignatureUrl: term.professionalSignatureUrl,
-                      patientName,
-                      clinicName,
-                      clinicPhone,
-                      logoUrl,
-                    });
-                  }}
-                >
-                  <FileDown className="h-4 w-4" />
-                  PDF
-                </Button>
+                <div className="flex shrink-0 gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      if (term.signedPdfUrl) {
+                        downloadFromUrl(
+                          term.signedPdfUrl,
+                          `capi-${term.title.toLowerCase().replace(/\s+/g, "-")}.pdf`,
+                        );
+                        return;
+                      }
+                      void downloadTermPdf({
+                        title: term.title,
+                        content: term.filled_content,
+                        signedAt: term.signed_at,
+                        signatureUrl: term.signatureUrl,
+                        professionalSignatureUrl:
+                          term.professionalSignatureUrl,
+                        patientName,
+                        ...pdfExtras,
+                      });
+                    }}
+                  >
+                    <FileDown className="h-4 w-4" />
+                    PDF
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    loading={deletePending && deletingId === term.id}
+                    aria-label="Excluir termo"
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          "Excluir este termo registrado? Esta ação não pode ser desfeita.",
+                        )
+                      ) {
+                        return;
+                      }
+                      setDeletingId(term.id);
+                      startDelete(async () => {
+                        const result = await deletePatientTerm(
+                          term.id,
+                          patientId,
+                        );
+                        setDeletingId(null);
+                        if (result.error) toast.error(result.error);
+                        if (result.success) toast.success(result.success);
+                      });
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-600" />
+                  </Button>
+                </div>
               </div>
               <p className="max-h-40 overflow-auto whitespace-pre-wrap text-sm text-ink-600">
                 {term.filled_content}

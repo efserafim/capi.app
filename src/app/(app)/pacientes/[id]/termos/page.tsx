@@ -28,7 +28,9 @@ export default async function TermosPage({ params }: PageProps) {
     listPatientTerms(id),
     supabase
       .from("profiles")
-      .select("clinic_name, phone, logo_path")
+      .select(
+        "full_name, clinic_name, phone, logo_path, professional_title, professional_registry",
+      )
       .eq("id", user.id)
       .maybeSingle(),
   ]);
@@ -41,11 +43,16 @@ export default async function TermosPage({ params }: PageProps) {
     <TermsPanel
       patientId={patient.id}
       patientName={patient.name}
+      patientCpf={patient.cpf}
+      patientBirthDate={patient.birth_date}
       templates={templates}
       terms={terms}
       clinicName={profile?.clinic_name}
       clinicPhone={profile?.phone}
       logoUrl={logoUrl}
+      professionalName={profile?.full_name ?? profile?.clinic_name}
+      professionalTitle={profile?.professional_title}
+      professionalRegistry={profile?.professional_registry}
     />
   );
 }

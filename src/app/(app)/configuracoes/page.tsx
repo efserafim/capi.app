@@ -23,7 +23,9 @@ export default async function ConfiguracoesPage() {
       .maybeSingle(),
     supabase
       .from("profiles")
-      .select("full_name, clinic_name, phone, logo_path, banner_path")
+      .select(
+        "full_name, clinic_name, phone, logo_path, banner_path, professional_title, professional_registry",
+      )
       .eq("id", user.id)
       .maybeSingle(),
   ]);
@@ -61,6 +63,8 @@ export default async function ConfiguracoesPage() {
           fullName={fullName}
           clinicName={profile?.clinic_name ?? ""}
           phone={profile?.phone ?? ""}
+          professionalTitle={profile?.professional_title ?? ""}
+          professionalRegistry={profile?.professional_registry ?? ""}
           logoUrl={logoUrl}
           bannerUrl={bannerUrl}
         />
