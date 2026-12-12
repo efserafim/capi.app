@@ -16,6 +16,7 @@ const SIDEBAR = [
   { label: "Pacientes", icon: Users, active: false },
   { label: "Serviços", icon: Sparkles, active: false },
   { label: "Financeiro", icon: Wallet, active: false },
+  { label: "Configurações", icon: Settings, active: false },
 ] as const;
 
 const KPIS = [
@@ -245,23 +246,24 @@ export function DashboardPreview({
           <ul className="mt-2 space-y-1">
             {SIDEBAR.map((item) => {
               const Icon = item.icon;
+              const isSettings = item.label === "Configurações";
               return (
                 <li
                   key={item.label}
-                  className={`flex items-center gap-2 rounded-xl px-2 py-2 text-[10px] font-medium ${
-                    item.active ? "bg-brand-100 text-ink-900" : "text-ink-500"
-                  }`}
+                  className={cn(
+                    "flex items-center gap-2 rounded-xl px-2 py-2 text-[10px] font-medium",
+                    item.active
+                      ? "bg-brand-100 text-ink-900"
+                      : "text-ink-500",
+                    isSettings && "mt-3 border-t border-ink-100/80 pt-3",
+                  )}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-3.5 w-3.5 shrink-0 stroke-2" />
                   {item.label}
                 </li>
               );
             })}
           </ul>
-          <div className="mt-8 flex items-center gap-2 px-2 text-[10px] text-ink-500">
-            <Settings className="h-3.5 w-3.5" />
-            Configurações
-          </div>
         </aside>
 
         <PreviewBody />
