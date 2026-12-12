@@ -7,7 +7,14 @@ import {
   useState,
   useTransition,
 } from "react";
-import { FileDown, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  FileDown,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   deletePatientTerm,
@@ -22,11 +29,13 @@ import type {
 } from "@/features/terms/queries";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/empty-state";
-import { formatDateTime } from "@/lib/utils/datetime";
+import { formatDateTime, getZonedParts } from "@/lib/utils/datetime";
 
 const initialState: TermActionState = {};
+const PAGE_SIZE = 5;
 
 type TermWithUrl = PatientTerm & {
   signatureUrl: string | null;
@@ -62,6 +71,14 @@ function previewBody(
     .replaceAll("{registro}", professionalRegistry || "…");
 }
 
+function toSaoPauloYmd(value: string | null): string | null {
+  if (!value) return null;
+  const parts = getZonedParts(value);
+  const month = String(parts.month).padStart(2, "0");
+  const day = String(parts.day).padStart(2, "0");
+  return `${parts.year}-${month}-${day}`;
+}
+
 export function TermsPanel({
   patientId,
   patientName,
@@ -95,6 +112,12 @@ export function TermsPanel({
   );
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deletePending, startDelete] = useTransition();
+  const [query, setQuery] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [page, setPage] = useState(1);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
   const activeTemplates = useMemo(
     () =>
       templates.filter(
@@ -121,8 +144,36 @@ export function TermsPanel({
     }
   }, [activeTemplates, selected]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [query, dateFrom, dateTo, terms.length]);
+
   const selectedTemplate = activeTemplates.find(
     (template) => template.id === selected,
+  );
+
+  const filteredTerms = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return terms.filter((term) => {
+      if (needle && !term.title.toLowerCase().includes(needle)) {
+        return false;
+      }
+      const signedYmd = toSaoPauloYmd(term.signed_at);
+      if (dateFrom) {
+        if (!signedYmd || signedYmd < dateFrom) return false;
+      }
+      if (dateTo) {
+        if (!signedYmd || signedYmd > dateTo) return false;
+      }
+      return true;
+    });
+  }, [terms, query, dateFrom, dateTo]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTerms.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageItems = filteredTerms.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
   );
 
   const pdfExtras = {
@@ -135,6 +186,8 @@ export function TermsPanel({
     professionalTitle,
     professionalRegistry,
   };
+
+  const hasFilters = Boolean(query.trim() || dateFrom || dateTo);
 
   return (
     <div className="space-y-4">
@@ -220,110 +273,232 @@ export function TermsPanel({
       </Card>
 
       <div className="space-y-3">
-        <h3 className="text-lg font-semibold text-ink-900">Termos registrados</h3>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h3 className="text-lg font-semibold text-ink-900">
+              Termos registrados
+            </h3>
+            <p className="text-sm text-ink-500">
+              {filteredTerms.length} de {terms.length} termo
+              {terms.length === 1 ? "" : "s"}
+            </p>
+          </div>
+          {hasFilters ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setQuery("");
+                setDateFrom("");
+                setDateTo("");
+              }}
+            >
+              Limpar filtros
+            </Button>
+          ) : null}
+        </div>
+
         {terms.length === 0 ? (
           <EmptyState title="Nenhum termo assinado" />
         ) : (
-          terms.map((term) => (
-            <Card key={term.id} className="space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h4 className="font-semibold text-ink-900">{term.title}</h4>
-                  <p className="text-xs text-ink-500">
-                    {term.signed_at
-                      ? `Assinado em ${formatDateTime(term.signed_at)}`
-                      : "Sem assinatura"}
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      if (term.signedPdfUrl) {
-                        downloadFromUrl(
-                          term.signedPdfUrl,
-                          `capi-${term.title.toLowerCase().replace(/\s+/g, "-")}.pdf`,
-                        );
-                        return;
-                      }
-                      void downloadTermPdf({
-                        title: term.title,
-                        content: term.filled_content,
-                        signedAt: term.signed_at,
-                        signatureUrl: term.signatureUrl,
-                        professionalSignatureUrl:
-                          term.professionalSignatureUrl,
-                        patientName,
-                        ...pdfExtras,
-                      });
-                    }}
-                  >
-                    <FileDown className="h-4 w-4" />
-                    PDF
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    loading={deletePending && deletingId === term.id}
-                    aria-label="Excluir termo"
-                    onClick={() => {
-                      if (
-                        !window.confirm(
-                          "Excluir este termo registrado? Esta ação não pode ser desfeita.",
-                        )
-                      ) {
-                        return;
-                      }
-                      setDeletingId(term.id);
-                      startDelete(async () => {
-                        const result = await deletePatientTerm(
-                          term.id,
-                          patientId,
-                        );
-                        setDeletingId(null);
-                        if (result.error) toast.error(result.error);
-                        if (result.success) toast.success(result.success);
-                      });
-                    }}
-                  >
-                    <Trash2 className="h-4 w-4 text-red-600" />
-                  </Button>
-                </div>
-              </div>
-              <p className="max-h-40 overflow-auto whitespace-pre-wrap text-sm text-ink-600">
-                {term.filled_content}
-              </p>
-              <div className="flex flex-wrap gap-4">
-                {term.signatureUrl ? (
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-ink-500">Paciente</p>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={term.signatureUrl}
-                      alt="Assinatura da paciente"
-                      className="h-20 w-auto rounded-lg border border-ink-100 bg-card"
-                    />
-                  </div>
-                ) : null}
-                {term.professionalSignatureUrl ? (
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-ink-500">
-                      Profissional
-                    </p>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={term.professionalSignatureUrl}
-                      alt="Assinatura da profissional"
-                      className="h-20 w-auto rounded-lg border border-ink-100 bg-card"
-                    />
-                  </div>
-                ) : null}
+          <>
+            <Card className="space-y-3 p-4">
+              <Input
+                label="Buscar pelo nome do termo"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Ex.: PEIM, peeling…"
+              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  type="date"
+                  label="De"
+                  value={dateFrom}
+                  onChange={(event) => setDateFrom(event.target.value)}
+                />
+                <Input
+                  type="date"
+                  label="Até"
+                  value={dateTo}
+                  onChange={(event) => setDateTo(event.target.value)}
+                />
               </div>
             </Card>
-          ))
+
+            {pageItems.length === 0 ? (
+              <EmptyState
+                title="Nenhum termo nesse filtro"
+                description="Ajuste a busca ou o período de datas."
+              />
+            ) : (
+              <ul className="space-y-3">
+                {pageItems.map((term) => {
+                  const expanded = expandedId === term.id;
+                  return (
+                    <li key={term.id}>
+                      <Card className="space-y-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h4 className="truncate font-semibold text-ink-900">
+                              {term.title}
+                            </h4>
+                            <p className="text-xs text-ink-500">
+                              {term.signed_at
+                                ? `Assinado em ${formatDateTime(term.signed_at)}`
+                                : "Sem assinatura"}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 gap-2">
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => {
+                                if (term.signedPdfUrl) {
+                                  downloadFromUrl(
+                                    term.signedPdfUrl,
+                                    `capi-${term.title.toLowerCase().replace(/\s+/g, "-")}.pdf`,
+                                  );
+                                  return;
+                                }
+                                void downloadTermPdf({
+                                  title: term.title,
+                                  content: term.filled_content,
+                                  signedAt: term.signed_at,
+                                  signatureUrl: term.signatureUrl,
+                                  professionalSignatureUrl:
+                                    term.professionalSignatureUrl,
+                                  patientName,
+                                  ...pdfExtras,
+                                });
+                              }}
+                            >
+                              <FileDown className="h-4 w-4" />
+                              PDF
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              loading={deletePending && deletingId === term.id}
+                              aria-label="Excluir termo"
+                              onClick={() => {
+                                if (
+                                  !window.confirm(
+                                    "Excluir este termo registrado? Esta ação não pode ser desfeita.",
+                                  )
+                                ) {
+                                  return;
+                                }
+                                setDeletingId(term.id);
+                                startDelete(async () => {
+                                  const result = await deletePatientTerm(
+                                    term.id,
+                                    patientId,
+                                  );
+                                  setDeletingId(null);
+                                  if (result.error) toast.error(result.error);
+                                  if (result.success) {
+                                    toast.success(result.success);
+                                  }
+                                });
+                              }}
+                            >
+                              <Trash2 className="h-4 w-4 text-red-600" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          className="w-full justify-between"
+                          onClick={() =>
+                            setExpandedId(expanded ? null : term.id)
+                          }
+                        >
+                          {expanded ? "Ocultar detalhes" : "Ver detalhes"}
+                          {expanded ? (
+                            <ChevronUp className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" />
+                          )}
+                        </Button>
+
+                        {expanded ? (
+                          <div className="space-y-3 border-t border-ink-100 pt-3">
+                            <p className="max-h-56 overflow-auto whitespace-pre-wrap text-sm text-ink-600">
+                              {term.filled_content}
+                            </p>
+                            <div className="flex flex-wrap gap-4">
+                              {term.signatureUrl ? (
+                                <div className="space-y-1">
+                                  <p className="text-xs font-medium text-ink-500">
+                                    Paciente
+                                  </p>
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={term.signatureUrl}
+                                    alt="Assinatura da paciente"
+                                    className="h-20 w-auto rounded-lg border border-ink-100 bg-card"
+                                  />
+                                </div>
+                              ) : null}
+                              {term.professionalSignatureUrl ? (
+                                <div className="space-y-1">
+                                  <p className="text-xs font-medium text-ink-500">
+                                    Profissional
+                                  </p>
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={term.professionalSignatureUrl}
+                                    alt="Assinatura da profissional"
+                                    className="h-20 w-auto rounded-lg border border-ink-100 bg-card"
+                                  />
+                                </div>
+                              ) : null}
+                            </div>
+                          </div>
+                        ) : null}
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {filteredTerms.length > PAGE_SIZE ? (
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Anterior
+                </Button>
+                <p className="text-sm font-medium text-ink-600">
+                  Página {safePage} de {totalPages}
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={safePage >= totalPages}
+                  onClick={() =>
+                    setPage((current) => Math.min(totalPages, current + 1))
+                  }
+                >
+                  Próxima
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            ) : null}
+          </>
         )}
       </div>
     </div>
