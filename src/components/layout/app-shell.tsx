@@ -37,8 +37,10 @@ export function AppShell({
           logoUrl={logoUrl}
           isAdmin={isAdmin}
         />
-        <main className="animate-soft-rise flex-1 px-4 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-8 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+        <main className="animate-soft-rise flex-1 px-4 pt-[calc(1.15rem+env(safe-area-inset-top,0px))] pb-[calc(var(--app-bottom-nav-h)+1.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pt-6 md:px-8 lg:px-8 lg:pt-7 lg:pb-8 xl:px-10">
+          <div className="mx-auto w-full max-w-6xl xl:max-w-7xl">
+            {children}
+          </div>
         </main>
         <BottomNav />
       </div>

@@ -24,7 +24,7 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
 
   return (
     <div className="flex min-h-dvh bg-surface">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-ink-200 bg-[#1a1412] text-ink-50 md:flex lg:w-72">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-ink-200 bg-[#1a1412] text-ink-50 lg:flex xl:w-72">
         <div className="border-b border-white/10 px-5 py-5">
           <Link href="/admin" className="block">
             <Wordmark className="text-[1.7rem] text-white" />
@@ -74,7 +74,7 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-ink-200 bg-card px-4 md:hidden">
+        <header className="flex h-14 items-center justify-between border-b border-ink-200 bg-card px-4 lg:hidden">
           <div>
             <Wordmark className="text-[1.4rem]" />
             <p className="text-[10px] font-semibold tracking-[0.16em] text-ink-400 uppercase">
@@ -84,13 +84,13 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
           <ThemeToggle compact />
         </header>
 
-        <div className="flex gap-2 overflow-x-auto border-b border-ink-100 px-4 py-2 md:hidden">
+        <div className="app-scroll-x flex gap-2 border-b border-ink-100 px-4 py-2 lg:hidden">
           {ADMIN_NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "inline-flex h-10 shrink-0 items-center rounded-full border px-3 text-sm font-medium",
+                "inline-flex h-11 shrink-0 items-center rounded-full border px-3.5 text-sm font-medium",
                 pathname === item.href ||
                   (!("exact" in item) && pathname.startsWith(item.href))
                   ? "border-brand-200 bg-brand-100 text-ink-900"
@@ -102,8 +102,8 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
           ))}
         </div>
 
-        <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+        <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6 md:px-8 lg:px-8">
+          <div className="mx-auto w-full max-w-6xl xl:max-w-7xl">{children}</div>
         </main>
       </div>
     </div>

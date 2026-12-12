@@ -1,5 +1,11 @@
 # Decisões do projeto
 
+## Refino responsivo (2026-12-12)
+
+- Sidebar/desktop a partir de `lg` (1024px); tablet e iPad em retrato usam header + bottom nav com mais área útil.
+- Safe-area (notch/home indicator), padding tipográfico e abas com scroll suave no mobile.
+- Viewport sem `maximumScale: 1` para zoom acessível em tablet.
+
 ## TCLEs por procedimento (2026-12-12)
 
 - Biblioteca de 7 consentimentos clínicos (limpeza, peeling, microagulhamento, PEIM, toxina, bioestimulador, preenchimento labial), editáveis no app.

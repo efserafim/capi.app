@@ -22,8 +22,8 @@ export function Sidebar({
   const studioLabel = clinicName?.trim() || fullName || "Seu estúdio";
 
   return (
-    <aside className="glass-panel sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-y-0 border-l-0 px-4 py-5 md:flex lg:w-72">
-      <Link href="/inicio" className="mb-8 px-1">
+    <aside className="glass-panel sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-y-0 border-l-0 px-4 py-5 lg:flex xl:w-72">
+      <Link href="/inicio" className="mb-7 px-1">
         <BrandLockup withMark />
       </Link>
 

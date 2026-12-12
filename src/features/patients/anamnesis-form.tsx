@@ -98,7 +98,7 @@ export function AnamnesisForm({
         </Card>
       ))}
 
-      <div className="sticky bottom-20 z-10 rounded-2xl border border-ink-100 bg-card p-3 shadow-card backdrop-blur md:bottom-4">
+      <div className="sticky bottom-[calc(var(--app-bottom-nav-h)+0.75rem)] z-10 rounded-2xl border border-ink-100 bg-card p-3 shadow-card backdrop-blur lg:bottom-4">
         <Button type="submit" size="lg" loading={pending} className="w-full">
           Salvar anamnese
         </Button>

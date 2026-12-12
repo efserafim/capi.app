@@ -28,7 +28,7 @@ export function MobileHeader({
 
   return (
     <>
-      <header className="glass-panel sticky top-0 z-40 flex h-14 items-center justify-between border-x-0 border-t-0 px-4 md:hidden">
+      <header className="glass-panel sticky top-0 z-40 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center justify-between border-x-0 border-t-0 pt-[env(safe-area-inset-top,0px)] pr-3 pl-4 lg:hidden">
         <Link href="/inicio" className="min-w-0">
           <BrandLockup />
         </Link>
@@ -47,14 +47,14 @@ export function MobileHeader({
       </header>
 
       {open ? (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
             className="absolute inset-0 bg-[var(--overlay)] backdrop-blur-[2px]"
             aria-label="Fechar menu"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute inset-y-0 right-0 flex w-[min(100%,20rem)] flex-col border-l border-ink-200 bg-card p-4 shadow-card">
+          <div className="absolute inset-y-0 right-0 flex w-[min(100%,22rem)] flex-col border-l border-ink-200 bg-card p-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] shadow-card md:w-[24rem]">
             <div className="mb-5 flex items-center justify-between">
               <BrandLockup />
               <Button
@@ -67,8 +67,13 @@ export function MobileHeader({
                 <X className="h-5 w-5" />
               </Button>
             </div>
-            <NavItems orientation="vertical" onNavigate={() => setOpen(false)} />
-            <div className="mt-auto space-y-3 border-t border-ink-100 pt-4">
+            <div className="flex-1 overflow-y-auto">
+              <NavItems
+                orientation="vertical"
+                onNavigate={() => setOpen(false)}
+              />
+            </div>
+            <div className="mt-auto space-y-3 border-t border-ink-100 pt-4 pb-[env(safe-area-inset-bottom,0px)]">
               <Link
                 href="/configuracoes"
                 onClick={() => setOpen(false)}
@@ -87,7 +92,7 @@ export function MobileHeader({
                   </span>
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate font-display text-lg font-semibold text-ink-800">
+                  <span className="block truncate text-base font-semibold text-ink-800">
                     {studioLabel}
                   </span>
                   <span className="block truncate text-xs text-ink-500">

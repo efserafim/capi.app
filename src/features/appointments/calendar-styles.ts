@@ -3,7 +3,9 @@ import type { AppointmentStatus } from "@/lib/supabase/types";
 /** Grade começa às 7h para caber atendimentos cedo (ex.: 07:00). */
 export const CALENDAR_START_HOUR = 7;
 export const CALENDAR_END_HOUR = 20;
-export const CALENDAR_HOUR_HEIGHT = 64;
+export const CALENDAR_HOUR_HEIGHT = 72;
+/** Altura mínima para horário + nome caberem sem cortar. */
+export const CALENDAR_CARD_MIN_HEIGHT = 52;
 
 export type CalendarTone = {
   label: string;
@@ -59,7 +61,7 @@ export function calendarTopPx(hour: number, minute: number) {
 
 export function calendarHeightPx(durationMinutes: number) {
   return Math.max(
-    30,
-    (Math.max(durationMinutes, 20) / 60) * CALENDAR_HOUR_HEIGHT,
+    CALENDAR_CARD_MIN_HEIGHT,
+    (Math.max(durationMinutes, 30) / 60) * CALENDAR_HOUR_HEIGHT,
   );
 }

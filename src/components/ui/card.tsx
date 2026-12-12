@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[1.35rem] border border-ink-100/80 bg-card p-4 shadow-card sm:p-5",
+        "rounded-[1.25rem] border border-ink-100/80 bg-card p-4 shadow-card sm:rounded-[1.35rem] sm:p-5 md:p-5",
         className,
       )}
       {...props}
@@ -36,6 +36,9 @@ export function CardDescription({
   ...props
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("mt-1 text-sm leading-relaxed text-ink-500", className)} {...props} />
+    <p
+      className={cn("mt-1 text-sm leading-relaxed text-ink-500", className)}
+      {...props}
+    />
   );
 }

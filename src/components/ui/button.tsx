@@ -11,10 +11,10 @@ const variants = {
 } as const;
 
 const sizes = {
-  sm: "h-10 px-3.5 text-sm",
-  md: "h-12 px-4 text-base",
-  lg: "h-14 px-5 text-base",
-  icon: "h-11 w-11 p-0",
+  sm: "h-10 min-h-10 px-3.5 text-sm md:h-10",
+  md: "h-12 min-h-12 px-4 text-base",
+  lg: "h-12 min-h-12 px-5 text-base sm:h-14 sm:min-h-14",
+  icon: "h-11 w-11 min-h-11 min-w-11 p-0",
 } as const;
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {

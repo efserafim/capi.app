@@ -5,6 +5,7 @@ import { ptBR } from "date-fns/locale";
 import type { AppointmentWithRelations } from "@/features/appointments/queries";
 import {
   APPOINTMENT_CALENDAR_TONE,
+  CALENDAR_CARD_MIN_HEIGHT,
   CALENDAR_END_HOUR,
   CALENDAR_HOUR_HEIGHT,
   CALENDAR_LEGEND,
@@ -62,7 +63,7 @@ export function AgendaWeekGrid({
   return (
     <div className="overflow-hidden rounded-[1.5rem] border border-ink-100/80 bg-card shadow-card">
       <div className="overflow-x-auto">
-        <div className="min-w-[760px]">
+        <div className="min-w-[680px] md:min-w-[760px]">
           <div
             className="sticky top-0 z-20 grid border-b border-ink-100 bg-gradient-to-b from-[#FCF8F5] to-card"
             style={{
@@ -202,46 +203,58 @@ export function AgendaWeekGrid({
                       0,
                       calendarTopPx(start.hour, start.minute),
                     );
+                    const cardHeight = calendarHeightPx(
+                      duration ||
+                        appointment.services?.duration_minutes ||
+                        60,
+                    );
+                    const showService = cardHeight >= CALENDAR_HOUR_HEIGHT - 8;
+                    const timeLabel = `${String(start.hour).padStart(2, "0")}:${String(start.minute).padStart(2, "0")}`;
 
                     return (
                       <button
                         key={appointment.id}
                         type="button"
+                        title={`${timeLabel} · ${appointment.patients?.name ?? "Paciente"} · ${appointment.services?.name ?? "Serviço"}`}
                         onClick={(event) => {
                           event.stopPropagation();
                           onSelectAppointment(appointment);
                         }}
                         className={cn(
-                          "absolute inset-x-1.5 z-10 overflow-hidden rounded-xl border text-left shadow-[0_4px_14px_rgba(58,42,36,0.06)] transition hover:-translate-y-0.5 hover:shadow-md",
+                          "absolute inset-x-1 z-10 flex overflow-hidden rounded-lg border text-left shadow-[0_3px_10px_rgba(58,42,36,0.05)] transition hover:brightness-[0.98]",
                           tone.card,
                           selected && "ring-2 ring-brand-600 ring-offset-1",
                         )}
                         style={{
                           top: clampedTop,
-                          height: calendarHeightPx(
-                            duration ||
-                              appointment.services?.duration_minutes ||
-                              60,
-                          ),
+                          height: cardHeight,
+                          minHeight: CALENDAR_CARD_MIN_HEIGHT,
                         }}
                       >
                         <span
                           className={cn(
-                            "absolute inset-y-0 left-0 w-1 rounded-l-xl",
+                            "w-1 shrink-0 self-stretch",
                             tone.accent,
                           )}
                         />
-                        <div className="space-y-0.5 py-1.5 pr-2 pl-3">
-                          <p className="truncate text-[11px] font-bold tabular-nums">
-                            {String(start.hour).padStart(2, "0")}:
-                            {String(start.minute).padStart(2, "0")}
+                        <div
+                          className={cn(
+                            "flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-2 pl-2",
+                            showService ? "py-1.5" : "py-1",
+                          )}
+                        >
+                          <p className="truncate text-[11px] leading-none font-semibold">
+                            <span className="tabular-nums">{timeLabel}</span>
+                            <span className="mx-1 opacity-40">·</span>
+                            <span>
+                              {appointment.patients?.name ?? "Paciente"}
+                            </span>
                           </p>
-                          <p className="truncate text-[12px] leading-tight font-semibold">
-                            {appointment.patients?.name ?? "Paciente"}
-                          </p>
-                          <p className="truncate text-[10px] leading-tight opacity-75">
-                            {appointment.services?.name ?? "Serviço"}
-                          </p>
+                          {showService ? (
+                            <p className="truncate text-[10px] leading-tight opacity-75">
+                              {appointment.services?.name ?? "Serviço"}
+                            </p>
+                          ) : null}
                         </div>
                       </button>
                     );
