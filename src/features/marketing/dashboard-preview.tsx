@@ -20,10 +20,35 @@ const SIDEBAR = [
 ] as const;
 
 const KPIS = [
-  { label: "Agendamentos", value: "12", hint: "+3 vs. ontem" },
-  { label: "Novas pacientes", value: "4", hint: "+2 vs. ontem" },
-  { label: "Faturamento", value: "R$ 1.480", hint: "+12% vs. ontem" },
-  { label: "Ocupação", value: "78%", hint: "+5 p.p." },
+  {
+    label: "Agendamentos",
+    value: "12",
+    hint: "+3 vs. ontem",
+    count: 12,
+    suffix: "",
+  },
+  {
+    label: "Novas pacientes",
+    value: "4",
+    hint: "+2 vs. ontem",
+    count: 4,
+    suffix: "",
+  },
+  {
+    label: "Faturamento",
+    value: "R$ 1.480",
+    hint: "+12% vs. ontem",
+    count: 1480,
+    prefix: "R$ ",
+    format: "currency" as const,
+  },
+  {
+    label: "Ocupação",
+    value: "78%",
+    hint: "+5 p.p.",
+    count: 78,
+    suffix: "%",
+  },
 ] as const;
 
 const BARS = [42, 58, 36, 74, 88, 64, 50];
@@ -39,32 +64,42 @@ const APP_URL = "app.usecapi.app / inicio";
 type DashboardPreviewProps = {
   variant?: "desktop" | "phone";
   className?: string;
+  animatePanel?: boolean;
 };
 
-function PreviewChrome({ compact = false }: { compact?: boolean }) {
+function BrowserChrome() {
   return (
-    <div
-      className={cn(
-        "flex items-center gap-2 border-b border-ink-100 bg-ink-50",
-        compact ? "px-2.5 py-2" : "px-3 py-2.5",
-      )}
-    >
+    <div className="flex items-center gap-2 border-b border-ink-100 bg-ink-50 px-3 py-2.5">
       <span className="h-2.5 w-2.5 rounded-full bg-brand-200" />
       <span className="h-2.5 w-2.5 rounded-full bg-brand-100" />
       <span className="h-2.5 w-2.5 rounded-full bg-gold-400" />
-      <span
-        className={cn(
-          "ml-2 truncate rounded-full bg-card font-medium text-ink-500",
-          compact ? "px-2 py-0.5 text-[9px]" : "px-3 py-1 text-[10px]",
-        )}
-      >
+      <span className="ml-2 truncate rounded-full bg-card px-3 py-1 text-[10px] font-medium text-ink-500">
         {APP_URL}
       </span>
     </div>
   );
 }
 
-function PreviewBody({ compact = false }: { compact?: boolean }) {
+function PhoneStatusBar() {
+  return (
+    <div className="flex items-center justify-between bg-ink-50 px-3.5 pt-2.5 pb-1.5 text-[9px] font-semibold text-ink-600">
+      <span className="tabular-nums">9:41</span>
+      <span className="mx-auto h-1 w-14 rounded-full bg-ink-300/80" />
+      <span className="flex items-center gap-1 tabular-nums">
+        <span aria-hidden>▮▮▮</span>
+        <span>100%</span>
+      </span>
+    </div>
+  );
+}
+
+function PreviewBody({
+  compact = false,
+  animatePanel = false,
+}: {
+  compact?: boolean;
+  animatePanel?: boolean;
+}) {
   return (
     <div className={cn("space-y-3 bg-surface", compact ? "p-2.5" : "p-3 sm:p-4")}>
       <div className="flex items-center justify-between gap-2">
@@ -127,7 +162,20 @@ function PreviewBody({ compact = false }: { compact?: boolean }) {
             className="rounded-2xl border border-ink-100/80 bg-card p-2.5 shadow-sm"
           >
             <p className="text-[9px] font-medium text-ink-500">{kpi.label}</p>
-            <p className="mt-1 text-sm font-semibold text-ink-900">{kpi.value}</p>
+            <p className="mt-1 text-sm font-semibold text-ink-900">
+              {animatePanel && !compact ? (
+                <span
+                  data-lp-count={kpi.count}
+                  data-lp-prefix={"prefix" in kpi ? kpi.prefix : ""}
+                  data-lp-suffix={"suffix" in kpi ? kpi.suffix : ""}
+                  data-lp-format={"format" in kpi ? kpi.format : ""}
+                >
+                  {kpi.value}
+                </span>
+              ) : (
+                kpi.value
+              )}
+            </p>
             <p className="mt-1 text-[9px] font-semibold text-emerald-700">
               {kpi.hint}
             </p>
@@ -137,7 +185,12 @@ function PreviewBody({ compact = false }: { compact?: boolean }) {
 
       {!compact ? (
         <div className="grid gap-2 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="rounded-2xl border border-ink-100/80 bg-card p-3 shadow-sm">
+          <div
+            className={cn(
+              "rounded-2xl border border-ink-100/80 bg-card p-3 shadow-sm",
+              animatePanel && "lp-chart",
+            )}
+          >
             <div className="mb-3 flex items-end justify-between">
               <div>
                 <p className="text-[11px] font-semibold text-ink-900">
@@ -145,15 +198,39 @@ function PreviewBody({ compact = false }: { compact?: boolean }) {
                 </p>
                 <p className="text-[9px] text-ink-500">Semana atual</p>
               </div>
-              <p className="text-sm font-semibold text-ink-900">R$ 8.450</p>
+              <p className="text-sm font-semibold text-ink-900">
+                {animatePanel ? (
+                  <span
+                    data-lp-count="8450"
+                    data-lp-prefix="R$ "
+                    data-lp-format="currency"
+                  >
+                    R$ 8.450
+                  </span>
+                ) : (
+                  "R$ 8.450"
+                )}
+              </p>
             </div>
             <div className="flex h-20 items-end gap-1.5">
               {BARS.map((height, index) => (
                 <div
                   key={index}
-                  className="flex-1 rounded-t-md bg-gradient-to-t from-brand-700 to-brand-100"
-                  style={{ height: `${height}%` }}
-                />
+                  className="flex flex-1 items-end self-stretch"
+                >
+                  <div
+                    className={cn(
+                      "w-full rounded-t-md bg-gradient-to-t from-brand-700 to-brand-100",
+                      animatePanel && "lp-chart-bar",
+                    )}
+                    style={{
+                      height: `${height}%`,
+                      transitionDelay: animatePanel
+                        ? `${index * 60}ms`
+                        : undefined,
+                    }}
+                  />
+                </div>
               ))}
             </div>
             <div className="mt-1 flex justify-between text-[8px] font-semibold text-ink-500 uppercase">
@@ -209,17 +286,18 @@ function AgendaCard() {
 export function DashboardPreview({
   variant = "desktop",
   className,
+  animatePanel = false,
 }: DashboardPreviewProps) {
   if (variant === "phone") {
     return (
       <div
         aria-hidden
         className={cn(
-          "overflow-hidden rounded-[1.35rem] border border-ink-100/90 bg-card shadow-[0_20px_50px_rgba(58,42,36,0.14)]",
+          "overflow-hidden rounded-[1.35rem] bg-card",
           className,
         )}
       >
-        <PreviewChrome compact />
+        <PhoneStatusBar />
         <PreviewBody compact />
       </div>
     );
@@ -233,7 +311,7 @@ export function DashboardPreview({
         className,
       )}
     >
-      <PreviewChrome />
+      <BrowserChrome />
 
       <div className="grid min-h-[22rem] bg-surface sm:min-h-[26rem] lg:grid-cols-[7.5rem_minmax(0,1fr)]">
         <aside className="hidden border-r border-ink-100/80 bg-card/90 p-3 lg:block">
@@ -252,9 +330,7 @@ export function DashboardPreview({
                   key={item.label}
                   className={cn(
                     "flex items-center gap-2 rounded-xl px-2 py-2 text-[10px] font-medium",
-                    item.active
-                      ? "bg-brand-100 text-ink-900"
-                      : "text-ink-500",
+                    item.active ? "bg-brand-100 text-ink-900" : "text-ink-500",
                     isSettings && "mt-3 border-t border-ink-100/80 pt-3",
                   )}
                 >
@@ -266,7 +342,7 @@ export function DashboardPreview({
           </ul>
         </aside>
 
-        <PreviewBody />
+        <PreviewBody animatePanel={animatePanel} />
       </div>
     </div>
   );

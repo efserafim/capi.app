@@ -10,6 +10,8 @@ import { BrandLockup, Wordmark } from "@/components/brand/lion-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DashboardPreview } from "@/features/marketing/dashboard-preview";
 import { HeroBrand } from "@/features/marketing/hero-brand";
+import { LandingMotion } from "@/features/marketing/landing-motion";
+import "@/features/marketing/landing-motion.css";
 
 const NAV_LINKS = [
   { href: "#recursos", label: "Recursos" },
@@ -87,15 +89,17 @@ const FAQS = [
 ] as const;
 
 const CTA_PRIMARY =
-  "group/cta inline-flex h-11 min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(163,78,64,0.22)] transition hover:bg-brand-800";
+  "lp-cta group/cta inline-flex h-11 min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(163,78,64,0.22)] transition hover:bg-brand-800";
 
 const CTA_PRIMARY_LG =
-  "group/cta inline-flex h-12 min-h-12 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(163,78,64,0.22)] transition hover:bg-brand-800";
+  "lp-cta group/cta inline-flex h-12 min-h-12 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(163,78,64,0.22)] transition hover:bg-brand-800";
 
 export function LandingPage() {
   return (
     <div className="min-h-dvh overflow-x-clip bg-surface text-ink-900">
-      <header className="sticky top-0 z-40 border-b border-ink-100/70 bg-surface/85 backdrop-blur-xl">
+      <LandingMotion />
+
+      <header className="lp-header sticky top-0 z-40 border-b border-ink-100/70 bg-surface/85 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 lg:px-8">
           <Link href="/" className="shrink-0">
             <BrandLockup />
@@ -135,38 +139,39 @@ export function LandingPage() {
 
       <main>
         <section className="px-4 pt-4 sm:px-6 sm:pt-8 lg:px-8">
-          <div className="mx-auto max-w-6xl overflow-hidden rounded-[1.75rem] border border-brand-100/80 bg-gradient-to-br from-card via-brand-50 to-brand-100/70 text-ink-900 shadow-card sm:rounded-[2.5rem] dark:border-ink-200/60 dark:from-card dark:via-brand-50 dark:to-ink-50">
-            <div className="grid items-center gap-8 px-5 py-7 sm:gap-10 sm:px-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:px-14 lg:py-16">
+          {/* Sem overflow no card: overflow-x-clip força clip no Y e cria emenda no mascote */}
+          <div className="mx-auto max-w-6xl rounded-[1.75rem] border border-brand-100/80 bg-gradient-to-br from-card via-brand-50 to-brand-100/70 text-ink-900 shadow-card sm:rounded-[2.5rem] dark:border-ink-200/60 dark:from-card dark:via-brand-50 dark:to-ink-50">
+            <div className="grid items-center gap-8 px-5 py-7 sm:gap-10 sm:px-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-12 lg:py-16 xl:px-14">
               <div className="min-w-0">
-                <p className="animate-soft-rise inline-flex items-center gap-2 rounded-full border border-brand-100 bg-card/70 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-ink-600 uppercase backdrop-blur-sm dark:border-ink-200 dark:bg-ink-50/80 dark:text-ink-500">
-                  <span className="animate-soft-pulse h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-400" />
+                <p className="lp-hero-badge inline-flex items-center gap-2 rounded-full border border-brand-100 bg-card/70 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-ink-600 uppercase backdrop-blur-sm dark:border-ink-200 dark:bg-ink-50/80 dark:text-ink-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-400" />
                   Gestão para estúdios de estética
                 </p>
 
-                <h1 className="animate-soft-rise animate-delay-1 font-welcome mt-4 max-w-xl text-[2.15rem] leading-[1.05] font-semibold tracking-tight text-ink-900 sm:mt-6 sm:text-[3.6rem] lg:text-[4rem]">
+                <h1 className="lp-hero-title font-welcome mt-4 max-w-xl text-[2.15rem] leading-[1.05] font-semibold tracking-tight text-ink-900 sm:mt-6 sm:text-[3.6rem] lg:text-[4rem]">
                   Mais tempo para cuidar.
                 </h1>
 
-                <p className="animate-soft-rise animate-delay-2 mt-3 max-w-md text-[0.95rem] leading-relaxed text-ink-700 sm:mt-4 sm:text-lg dark:text-ink-500">
+                <p className="lp-hero-sub mt-3 max-w-md text-[0.95rem] leading-relaxed text-ink-700 sm:mt-4 sm:text-lg dark:text-ink-500">
                   Organize agendamentos, fichas de pacientes e recebimentos em
                   um só lugar — com a calma da Capi.
                 </p>
 
-                <div className="animate-soft-rise animate-delay-3 mt-6 flex flex-wrap gap-3 sm:mt-8">
+                <div className="lp-hero-ctas mt-6 flex flex-wrap gap-3 sm:mt-8">
                   <Link href="/cadastro" className={CTA_PRIMARY_LG}>
                     Começar agora
                     <ArrowUpRight className="cta-arrow h-4 w-4" aria-hidden />
                   </Link>
                   <a
                     href="#recursos"
-                    className="inline-flex h-12 min-h-12 items-center rounded-full border border-ink-200 bg-card/90 px-5 text-sm font-semibold text-ink-700 transition hover:bg-card dark:border-ink-300 dark:bg-ink-50/70 dark:text-ink-500"
+                    className="lp-cta inline-flex h-12 min-h-12 items-center rounded-full border border-ink-200 bg-card/90 px-5 text-sm font-semibold text-ink-700 transition hover:bg-card dark:border-ink-300 dark:bg-ink-50/70 dark:text-ink-500"
                   >
                     Conhecer os recursos
                   </a>
                 </div>
               </div>
 
-              <div className="flex min-w-0 justify-center overflow-x-clip pb-6 lg:justify-end lg:pb-2">
+              <div className="flex min-w-0 justify-center pb-6 lg:justify-end lg:pr-4 lg:pb-4">
                 <HeroBrand />
               </div>
             </div>
@@ -175,7 +180,7 @@ export function LandingPage() {
 
         <section
           id="recursos"
-          className="scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="lp-reveal scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
         >
           <div className="mx-auto max-w-6xl">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-brand-700 uppercase">
@@ -189,20 +194,14 @@ export function LandingPage() {
             </p>
 
             <div className="mt-10 grid gap-4 md:grid-cols-3">
-              {FEATURES.map((feature, index) => {
+              {FEATURES.map((feature) => {
                 const Icon = feature.icon;
-                const delayClass =
-                  index === 0
-                    ? "animate-delay-1"
-                    : index === 1
-                      ? "animate-delay-2"
-                      : "animate-delay-3";
                 return (
                   <article
                     key={feature.title}
-                    className={`hover-lift animate-soft-rise ${delayClass} rounded-[1.5rem] border border-ink-100/80 bg-card p-6 shadow-card`}
+                    className="lp-reveal-child lp-feature-card rounded-[1.5rem] border border-ink-100/80 bg-card p-6 shadow-card"
                   >
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 text-brand-800">
+                    <span className="lp-feature-icon inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 text-brand-800">
                       <Icon className="h-5 w-5" aria-hidden />
                     </span>
                     <h3 className="mt-5 text-lg font-semibold text-ink-900">
@@ -220,10 +219,10 @@ export function LandingPage() {
 
         <section
           id="painel"
-          className="scroll-mt-24 border-y border-ink-100/80 bg-ink-50 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="lp-reveal scroll-mt-24 border-y border-ink-100/80 bg-ink-50 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
         >
           <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-            <div>
+            <div className="lp-reveal-child">
               <p className="text-[11px] font-semibold tracking-[0.18em] text-brand-700 uppercase">
                 02 / O painel
               </p>
@@ -249,15 +248,15 @@ export function LandingPage() {
               </ul>
             </div>
 
-            <div className="min-w-0 overflow-x-clip">
-              <DashboardPreview />
+            <div className="lp-reveal-child min-w-0 overflow-x-clip">
+              <DashboardPreview animatePanel />
             </div>
           </div>
         </section>
 
         <section
           id="como-funciona"
-          className="scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="lp-reveal scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
         >
           <div className="mx-auto max-w-6xl">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-brand-700 uppercase">
@@ -269,7 +268,7 @@ export function LandingPage() {
 
             <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
               {STEPS.map((step) => (
-                <article key={step.number}>
+                <article key={step.number} className="lp-reveal-child">
                   <p className="text-4xl font-light tracking-tight text-brand-600/80">
                     {step.number}
                   </p>
@@ -287,10 +286,10 @@ export function LandingPage() {
 
         <section
           id="duvidas"
-          className="scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="lp-reveal scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
         >
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-            <div>
+            <div className="lp-reveal-child">
               <p className="text-[11px] font-semibold tracking-[0.18em] text-brand-700 uppercase">
                 04 / Dúvidas
               </p>
@@ -304,7 +303,10 @@ export function LandingPage() {
 
             <div className="divide-y divide-ink-200/80">
               {FAQS.map((item) => (
-                <div key={item.question} className="py-5 first:pt-0 last:pb-0">
+                <div
+                  key={item.question}
+                  className="lp-reveal-child py-5 first:pt-0 last:pb-0"
+                >
                   <h3 className="text-base font-semibold text-ink-900">
                     {item.question}
                   </h3>
@@ -317,9 +319,9 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+        <section className="lp-reveal px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 overflow-hidden rounded-[2rem] border border-brand-100 bg-gradient-to-br from-brand-50 to-brand-100 px-6 py-8 text-ink-900 shadow-card sm:flex-row sm:items-center sm:rounded-[2.25rem] sm:px-10 sm:py-10">
-            <div>
+            <div className="lp-reveal-child">
               <h2 className="font-welcome text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
                 Organize a rotina do seu estúdio
               </h2>
@@ -327,7 +329,10 @@ export function LandingPage() {
                 Pacientes, agenda e faturamento com o jeito Capi.
               </p>
             </div>
-            <Link href="/cadastro" className={`${CTA_PRIMARY_LG} shrink-0`}>
+            <Link
+              href="/cadastro"
+              className={`${CTA_PRIMARY_LG} lp-reveal-child shrink-0`}
+            >
               Começar agora
               <ArrowUpRight className="cta-arrow h-4 w-4" aria-hidden />
             </Link>

@@ -1,5 +1,12 @@
 # Decisões do projeto
 
+## Motion da landing (2026-12-12)
+
+- Só CSS + `IntersectionObserver` (`landing-motion.css` / `LandingMotion`); sem lib de motion.
+- Classe `js-motion` no `<html>` só com JS e sem `prefers-reduced-motion` — sem JS o conteúdo fica visível.
+- Título do hero anima só `translateY` (opacity 1) para não atrasar LCP.
+- Mockup do hero: barra de status de celular (não chrome de browser); sem `overflow` no card do hero para evitar emenda no mascote.
+
 ## Refino da landing (2026-12-12)
 
 - Hero com prévia mobile do painel + Capi pequena no canto; CTAs terracota com texto branco.
