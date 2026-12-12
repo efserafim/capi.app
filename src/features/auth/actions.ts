@@ -1,14 +1,16 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { sendSignupConfirmationEmail } from "@/features/auth/confirmation-email";
+import {
+  sendPasswordResetEmail,
+  sendSignupConfirmationEmail,
+} from "@/features/auth/confirmation-email";
 import {
   forgotPasswordSchema,
   loginSchema,
   newPasswordSchema,
   signUpSchema,
 } from "@/features/auth/schemas";
-import { getAuthCallbackUrl } from "@/lib/auth/site-origin";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -182,20 +184,21 @@ export async function requestPasswordReset(
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: await getAuthCallbackUrl("/nova-senha"),
-  });
-
-  if (error) {
+  try {
+    await sendPasswordResetEmail(parsed.data.email);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Não foi possível enviar agora.";
     return {
-      error: "Não foi possível enviar o link. Confira o e-mail e tente de novo.",
+      error: message.includes("BREVO")
+        ? "Falta configurar a chave da Brevo no .env.local (BREVO_API_KEY e BREVO_SENDER_EMAIL). Depois reinicie o servidor."
+        : "Não foi possível enviar o link. Confira o e-mail e tente de novo.",
     };
   }
 
   return {
     success:
-      "Se existir uma conta com este e-mail, enviamos um link para redefinir a senha.",
+      "Se existir uma conta com este e-mail, enviamos um link para redefinir a senha. Confira a caixa de entrada e o spam.",
   };
 }
 
@@ -231,6 +234,6 @@ export async function updatePassword(
 
   return {
     success: "Senha atualizada com sucesso.",
-    redirectTo: "/inicio",
+    redirectTo: "/login",
   };
 }

@@ -38,12 +38,13 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   // Redirect HTML em Server Action quebra o protocolo do Next ("unexpected response")
   const isServerAction = request.headers.has("next-action");
+  const isPasswordResetRoute = pathname.startsWith("/nova-senha");
   const isAuthRoute =
     pathname.startsWith("/login") ||
     pathname.startsWith("/cadastro") ||
     pathname.startsWith("/recuperar-senha") ||
     pathname.startsWith("/verificar-email") ||
-    pathname.startsWith("/nova-senha");
+    isPasswordResetRoute;
   const isLandingRoute = pathname === "/";
   const isWaitingRoute = pathname.startsWith("/aguardando-liberacao");
   const isAdminRoute = pathname.startsWith("/admin");
@@ -117,7 +118,8 @@ export async function updateSession(request: NextRequest) {
   const isAdmin = role === "admin";
   const canUse = isAdmin || accessStatus === "active";
 
-  if (user && isAuthRoute) {
+  // /nova-senha precisa da sessão do link de recuperação — não redireciona.
+  if (user && isAuthRoute && !isPasswordResetRoute) {
     const url = request.nextUrl.clone();
     url.pathname = isAdmin ? "/admin" : canUse ? "/inicio" : "/aguardando-liberacao";
     url.search = "";
@@ -131,7 +133,12 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (!canUse && !isWaitingRoute && !isAdminRoute) {
+  if (
+    !canUse &&
+    !isWaitingRoute &&
+    !isAdminRoute &&
+    !isPasswordResetRoute
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/aguardando-liberacao";
     url.search = "";

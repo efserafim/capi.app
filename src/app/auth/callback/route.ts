@@ -71,6 +71,11 @@ export async function GET(request: Request) {
     );
   }
 
+  // Fluxo de recuperação: sempre abre a tela de nova senha.
+  if (next === "/nova-senha") {
+    return NextResponse.redirect(new URL("/nova-senha", origin));
+  }
+
   const email = user.email?.trim().toLowerCase() ?? "";
   const isEnvAdmin = email && getAdminEmails().includes(email);
 

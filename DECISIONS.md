@@ -1,5 +1,10 @@
 # Decisões do projeto
 
+## Recuperação de senha via Brevo (2026-12-12)
+
+- `requestPasswordReset` gera link `recovery` (admin `generateLink`) e envia HTML pela Brevo — mesmo padrão do cadastro.
+- Middleware e `/auth/callback` respeitam `/nova-senha` com sessão do link (não redirecionam para início/liberação).
+
 ## Refino responsivo (2026-12-12)
 
 - Sidebar/desktop a partir de `lg` (1024px); tablet e iPad em retrato usam header + bottom nav com mais área útil.
