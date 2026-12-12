@@ -1,5 +1,9 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import {
+  PASSWORD_RECOVERY_COOKIE,
+  passwordRecoveryCookieOptions,
+} from "@/lib/auth/recovery-cookie";
 import { getAdminEmails } from "@/lib/admin-emails";
 import { createClient } from "@/lib/supabase/server";
 
@@ -71,9 +75,15 @@ export async function GET(request: Request) {
     );
   }
 
-  // Fluxo de recuperação: sempre abre a tela de nova senha.
-  if (next === "/nova-senha") {
-    return NextResponse.redirect(new URL("/nova-senha", origin));
+  // Fluxo de recuperação: só a tela de nova senha (sem entrar no app).
+  if (next === "/nova-senha" || type === "recovery") {
+    const response = NextResponse.redirect(new URL("/nova-senha", origin));
+    response.cookies.set(
+      PASSWORD_RECOVERY_COOKIE,
+      "1",
+      passwordRecoveryCookieOptions,
+    );
+    return response;
   }
 
   const email = user.email?.trim().toLowerCase() ?? "";

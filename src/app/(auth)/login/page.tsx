@@ -11,6 +11,7 @@ type LoginPageProps = {
     redirect?: string;
     error?: string;
     message?: string;
+    reset?: string;
   }>;
 };
 
@@ -25,6 +26,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       ? params.message?.trim() ||
         "O link de confirmação expirou ou é inválido. Entre com e-mail e senha, ou peça um novo e-mail."
       : null;
+  const resetOk = params.reset === "1";
 
   return (
     <AuthSplitShell
@@ -33,6 +35,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       panelImage="/brand/capi-coffee.jpg"
       panelAlt="Capivara da Capi tomando café"
     >
+      {resetOk ? (
+        <p className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-800">
+          Senha atualizada. Entre com o e-mail e a nova senha.
+        </p>
+      ) : null}
       {authMessage ? (
         <p className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800">
           {authMessage}

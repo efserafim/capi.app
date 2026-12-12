@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { PASSWORD_RECOVERY_COOKIE } from "@/lib/auth/recovery-cookie";
 import type { Database } from "@/lib/supabase/types";
 import { getAdminEmails } from "@/lib/admin-emails";
 
@@ -78,6 +79,21 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  const inPasswordRecovery =
+    request.cookies.get(PASSWORD_RECOVERY_COOKIE)?.value === "1";
+
+  // Link de e-mail: sessão só serve para trocar a senha — não entra no app.
+  if (
+    inPasswordRecovery &&
+    !isPasswordResetRoute &&
+    !pathname.startsWith("/auth/callback")
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/nova-senha";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, access_status")
@@ -118,7 +134,7 @@ export async function updateSession(request: NextRequest) {
   const isAdmin = role === "admin";
   const canUse = isAdmin || accessStatus === "active";
 
-  // /nova-senha precisa da sessão do link de recuperação — não redireciona.
+  // /nova-senha precisa da sessão do link — não redireciona para o painel.
   if (user && isAuthRoute && !isPasswordResetRoute) {
     const url = request.nextUrl.clone();
     url.pathname = isAdmin ? "/admin" : canUse ? "/inicio" : "/aguardando-liberacao";

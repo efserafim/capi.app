@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   sendPasswordResetEmail,
@@ -11,6 +12,7 @@ import {
   newPasswordSchema,
   signUpSchema,
 } from "@/features/auth/schemas";
+import { PASSWORD_RECOVERY_COOKIE } from "@/lib/auth/recovery-cookie";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -232,8 +234,21 @@ export async function updatePassword(
     return { error: "Não foi possível atualizar a senha. Tente de novo." };
   }
 
+  const cookieStore = await cookies();
+  const fromRecoveryEmail =
+    cookieStore.get(PASSWORD_RECOVERY_COOKIE)?.value === "1";
+
+  if (fromRecoveryEmail) {
+    cookieStore.delete(PASSWORD_RECOVERY_COOKIE);
+    await supabase.auth.signOut();
+    return {
+      success: "Senha atualizada. Entre de novo com a nova senha.",
+      redirectTo: "/login?reset=1",
+    };
+  }
+
   return {
     success: "Senha atualizada com sucesso.",
-    redirectTo: "/login",
+    redirectTo: "/configuracoes",
   };
 }

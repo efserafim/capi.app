@@ -3,7 +3,7 @@
 ## Recuperação de senha via Brevo (2026-12-12)
 
 - `requestPasswordReset` gera link `recovery` (admin `generateLink`) e envia HTML pela Brevo — mesmo padrão do cadastro.
-- Middleware e `/auth/callback` respeitam `/nova-senha` com sessão do link (não redirecionam para início/liberação).
+- Link de e-mail abre `/nova-senha` no layout de auth (não no painel). Cookie `capi_pw_recovery` bloqueia o resto do app; ao salvar a senha, a sessão é encerrada e a pessoa volta ao login.
 
 ## Refino responsivo (2026-12-12)
 
