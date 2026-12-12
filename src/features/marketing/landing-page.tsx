@@ -110,19 +110,20 @@ export function LandingPage() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <ThemeToggle compact />
             <Link
               href="/login"
-              className="hidden h-11 items-center px-3 text-sm font-semibold text-ink-700 transition hover:text-ink-900 sm:inline-flex"
+              className="inline-flex h-11 min-h-11 items-center px-2.5 text-sm font-semibold text-ink-700 transition hover:text-ink-900 sm:px-3"
             >
               Entrar
             </Link>
             <Link
               href="/cadastro"
-              className="group/cta inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-100 px-4 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-brand-50"
+              className="group/cta inline-flex h-11 min-h-11 items-center gap-1.5 rounded-full bg-brand-100 px-3.5 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-brand-50 sm:px-4"
             >
-              Começar agora
+              <span className="sm:hidden">Começar</span>
+              <span className="hidden sm:inline">Começar agora</span>
               <ArrowUpRight className="cta-arrow h-4 w-4" aria-hidden />
             </Link>
           </div>
@@ -151,14 +152,20 @@ export function LandingPage() {
                 <div className="animate-soft-rise animate-delay-3 mt-8 flex flex-wrap gap-3">
                   <Link
                     href="/cadastro"
-                    className="group/cta inline-flex h-12 items-center gap-2 rounded-full bg-brand-100 px-5 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-brand-50 dark:bg-brand-200 dark:text-ink-900 dark:hover:bg-brand-100"
+                    className="group/cta inline-flex h-12 min-h-12 items-center gap-2 rounded-full bg-brand-100 px-5 text-sm font-semibold text-ink-800 shadow-sm transition hover:bg-brand-50 dark:bg-brand-200 dark:text-ink-900 dark:hover:bg-brand-100"
                   >
                     Começar agora
                     <ArrowUpRight className="cta-arrow h-4 w-4" aria-hidden />
                   </Link>
+                  <Link
+                    href="/login"
+                    className="inline-flex h-12 min-h-12 items-center rounded-full border border-ink-200 bg-card/80 px-5 text-sm font-semibold text-ink-700 transition hover:bg-card dark:border-ink-300 dark:bg-ink-50/70 dark:text-ink-500"
+                  >
+                    Entrar
+                  </Link>
                   <a
                     href="#recursos"
-                    className="inline-flex h-12 items-center rounded-full border border-ink-200 bg-card/80 px-5 text-sm font-medium text-ink-600 transition hover:bg-card dark:border-ink-300 dark:bg-ink-50/70 dark:text-ink-500"
+                    className="inline-flex h-12 min-h-12 items-center rounded-full border border-transparent px-2 text-sm font-medium text-ink-500 transition hover:text-ink-800 sm:px-4"
                   >
                     Conhecer os recursos
                   </a>
