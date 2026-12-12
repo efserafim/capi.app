@@ -57,7 +57,7 @@ export default async function AgendaPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       <PageHeader
         title="Agenda"
-        description="Organize os atendimentos da semana com visão por horário."
+        description="Visão clara por dia, semana ou mês — toque num horário vazio para agendar."
       />
 
       <AgendaView

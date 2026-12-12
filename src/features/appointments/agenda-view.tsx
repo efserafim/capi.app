@@ -142,54 +142,85 @@ export function AgendaView({
         ? `${format(rangeDays[0], "d MMM", { locale: ptBR })} – ${format(rangeDays[rangeDays.length - 1], "d MMM yyyy", { locale: ptBR })}`
         : format(cursor, "EEEE, d 'de' MMMM", { locale: ptBR });
 
+  const periodCount = gridAppointments.length;
+  const scheduledCount = gridAppointments.filter(
+    (item) => item.status === "scheduled",
+  ).length;
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-4 rounded-[1.5rem] border border-ink-100/80 bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            size="icon"
-            onClick={() => shift(-1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="icon"
-            onClick={() => shift(1)}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <h2 className="truncate text-xl font-semibold capitalize tracking-tight text-ink-900 sm:text-2xl">
-            {title}
-          </h2>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() => openPeriod(new Date(), view)}
-          >
-            Hoje
-          </Button>
-          {(["day", "week", "month"] as const).map((mode) => (
+      <div className="overflow-hidden rounded-[1.5rem] border border-ink-100/80 bg-card shadow-card">
+        <div className="flex flex-col gap-4 bg-gradient-to-br from-[#FCF8F5] via-card to-[#F7EFEA] p-4 sm:p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex gap-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon"
+                  onClick={() => shift(-1)}
+                  aria-label="Período anterior"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon"
+                  onClick={() => shift(1)}
+                  aria-label="Próximo período"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="min-w-0">
+                <h2 className="truncate text-xl font-semibold capitalize tracking-tight text-ink-900 sm:text-2xl">
+                  {title}
+                </h2>
+                <p className="mt-0.5 text-sm text-ink-500">
+                  {periodCount === 0
+                    ? "Nenhum atendimento neste período"
+                    : `${periodCount} atendimento${periodCount === 1 ? "" : "s"}${
+                        scheduledCount > 0
+                          ? ` · ${scheduledCount} agendado${scheduledCount === 1 ? "" : "s"}`
+                          : ""
+                      }`}
+                </p>
+              </div>
+            </div>
+            <Button type="button" onClick={() => openCreate(cursor, 9)}>
+              <Plus className="h-4 w-4" />
+              Novo agendamento
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <Button
-              key={mode}
               type="button"
               size="sm"
-              variant={view === mode ? "primary" : "secondary"}
-              onClick={() => openPeriod(cursor, mode)}
+              variant="secondary"
+              onClick={() => openPeriod(new Date(), view)}
             >
-              {mode === "day" ? "Dia" : mode === "week" ? "Semana" : "Mês"}
+              Hoje
             </Button>
-          ))}
-          <Button type="button" onClick={() => openCreate(cursor, 9)}>
-            <Plus className="h-4 w-4" />
-            Novo agendamento
-          </Button>
+            <div className="inline-flex rounded-2xl border border-ink-100 bg-card/80 p-1 shadow-sm">
+              {(["day", "week", "month"] as const).map((mode) => (
+                <Button
+                  key={mode}
+                  type="button"
+                  size="sm"
+                  variant={view === mode ? "primary" : "ghost"}
+                  className={cn(
+                    "min-w-[4.5rem]",
+                    view !== mode && "text-ink-600",
+                  )}
+                  onClick={() => openPeriod(cursor, mode)}
+                >
+                  {mode === "day" ? "Dia" : mode === "week" ? "Semana" : "Mês"}
+                </Button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -248,60 +279,71 @@ export function AgendaView({
       ) : null}
 
       {view === "month" ? (
-        <div className="grid grid-cols-7 gap-1 rounded-[1.5rem] border border-ink-100/80 bg-card p-2 shadow-card sm:gap-2 sm:p-4">
-          {["S", "T", "Q", "Q", "S", "S", "D"].map((label, index) => (
-            <div
-              key={`${label}-${index}`}
-              className="pb-1 text-center text-[11px] font-semibold tracking-wide text-ink-400 uppercase"
-            >
-              {label}
-            </div>
-          ))}
-          {rangeDays.map((day) => {
-            const key = format(day, "yyyy-MM-dd");
-            const dayItems = appointmentsByDay.get(key) ?? [];
-            const selected = isSameDay(day, cursor);
-            const today = isSameDay(day, new Date());
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => openPeriod(day, "day")}
-                className={cn(
-                  "min-h-16 rounded-2xl p-1.5 text-left transition sm:min-h-20 sm:p-2",
-                  selected
-                    ? "bg-brand-50 ring-2 ring-brand-600"
-                    : today
-                      ? "bg-brand-50/70 hover:bg-brand-50"
-                      : "hover:bg-ink-50",
-                  !isSameMonth(day, cursor) && "opacity-40",
-                )}
-              >
-                <span
+        <div className="overflow-hidden rounded-[1.5rem] border border-ink-100/80 bg-card shadow-card">
+          <div className="grid grid-cols-7 gap-1 border-b border-ink-100 bg-[#FCF8F5]/80 px-2 pt-3 pb-2 sm:px-4">
+            {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map(
+              (label, index) => (
+                <div
+                  key={`${label}-${index}`}
+                  className="pb-1 text-center text-[11px] font-semibold tracking-[0.12em] text-ink-400 uppercase"
+                >
+                  {label}
+                </div>
+              ),
+            )}
+          </div>
+          <div className="grid grid-cols-7 gap-1.5 p-2 sm:gap-2 sm:p-4">
+            {rangeDays.map((day) => {
+              const key = format(day, "yyyy-MM-dd");
+              const dayItems = appointmentsByDay.get(key) ?? [];
+              const selected = isSameDay(day, cursor);
+              const today = isSameDay(day, new Date());
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => openPeriod(day, "day")}
                   className={cn(
-                    "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-semibold",
-                    today ? "bg-brand-700 text-white" : "text-ink-700",
+                    "min-h-[4.5rem] rounded-2xl border p-1.5 text-left transition sm:min-h-24 sm:p-2",
+                    selected
+                      ? "border-brand-300 bg-brand-50 ring-2 ring-brand-600/80"
+                      : today
+                        ? "border-brand-200 bg-brand-50/70 hover:bg-brand-50"
+                        : "border-transparent hover:border-ink-100 hover:bg-ink-50",
+                    !isSameMonth(day, cursor) && "opacity-40",
                   )}
                 >
-                  {format(day, "d")}
-                </span>
-                <div className="mt-1.5 flex flex-wrap gap-1">
-                  {dayItems.slice(0, 3).map((item) => (
-                    <span
-                      key={item.id}
-                      className={cn(
-                        "h-1.5 w-1.5 rounded-full",
-                        item.status === "scheduled" && "bg-[#43a047]",
-                        item.status === "completed" && "bg-[#8e6bb8]",
-                        item.status === "no_show" && "bg-[#e6a23c]",
-                        item.status === "cancelled" && "bg-ink-300",
-                      )}
-                    />
-                  ))}
-                </div>
-              </button>
-            );
-          })}
+                  <span
+                    className={cn(
+                      "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-semibold",
+                      today ? "bg-brand-700 text-white" : "text-ink-700",
+                    )}
+                  >
+                    {format(day, "d")}
+                  </span>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {dayItems.slice(0, 4).map((item) => (
+                      <span
+                        key={item.id}
+                        className={cn(
+                          "h-1.5 w-1.5 rounded-full",
+                          item.status === "scheduled" && "bg-[#43a047]",
+                          item.status === "completed" && "bg-[#8e6bb8]",
+                          item.status === "no_show" && "bg-[#e6a23c]",
+                          item.status === "cancelled" && "bg-ink-300",
+                        )}
+                      />
+                    ))}
+                    {dayItems.length > 4 ? (
+                      <span className="text-[10px] font-semibold text-ink-400">
+                        +{dayItems.length - 4}
+                      </span>
+                    ) : null}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       ) : (
         <AgendaWeekGrid

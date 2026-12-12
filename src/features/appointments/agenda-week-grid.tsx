@@ -1,6 +1,6 @@
 "use client";
 
-import { format, isSameDay } from "date-fns";
+import { format, getDay, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { AppointmentWithRelations } from "@/features/appointments/queries";
 import {
@@ -28,6 +28,13 @@ const HOURS = Array.from(
   (_, index) => CALENDAR_START_HOUR + index,
 );
 
+const GUTTER = 64;
+
+function isWeekend(day: Date) {
+  const weekday = getDay(day);
+  return weekday === 0 || weekday === 6;
+}
+
 export function AgendaWeekGrid({
   days,
   appointments,
@@ -36,8 +43,13 @@ export function AgendaWeekGrid({
   onCreateAt,
 }: AgendaWeekGridProps) {
   const today = new Date();
+  const nowParts = getZonedParts(today);
   const gridHeight =
     (CALENDAR_END_HOUR - CALENDAR_START_HOUR) * CALENDAR_HOUR_HEIGHT;
+  const showNowLine =
+    nowParts.hour >= CALENDAR_START_HOUR &&
+    nowParts.hour < CALENDAR_END_HOUR;
+  const nowTop = calendarTopPx(nowParts.hour, nowParts.minute);
 
   const appointmentsByDay = new Map<string, AppointmentWithRelations[]>();
   for (const item of appointments) {
@@ -50,38 +62,64 @@ export function AgendaWeekGrid({
   return (
     <div className="overflow-hidden rounded-[1.5rem] border border-ink-100/80 bg-card shadow-card">
       <div className="overflow-x-auto">
-        <div className="min-w-[720px]">
+        <div className="min-w-[760px]">
           <div
-            className="grid border-b border-ink-100"
-            style={{ gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))` }}
+            className="sticky top-0 z-20 grid border-b border-ink-100 bg-gradient-to-b from-[#FCF8F5] to-card"
+            style={{
+              gridTemplateColumns: `${GUTTER}px repeat(${days.length}, minmax(0, 1fr))`,
+            }}
           >
-            <div className="border-r border-ink-100" />
+            <div className="border-r border-ink-100/80" />
             {days.map((day) => {
               const isToday = isSameDay(day, today);
+              const weekend = isWeekend(day);
+              const count =
+                appointmentsByDay.get(format(day, "yyyy-MM-dd"))?.length ?? 0;
+
               return (
                 <div
                   key={day.toISOString()}
                   className={cn(
-                    "border-r border-ink-100 px-2 py-3 text-center last:border-r-0",
-                    isToday && "bg-brand-50/70",
+                    "relative border-r border-ink-100/80 px-2 py-3 text-center last:border-r-0",
+                    isToday && "bg-brand-50/80",
+                    weekend && !isToday && "bg-[#F7F0EB]/70",
                   )}
                 >
+                  {isToday ? (
+                    <span className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-brand-700" />
+                  ) : null}
                   <p
                     className={cn(
-                      "text-[11px] font-semibold tracking-[0.14em] uppercase",
+                      "text-[10px] font-semibold tracking-[0.16em] uppercase",
                       isToday ? "text-brand-800" : "text-ink-400",
                     )}
                   >
                     {format(day, "EEE", { locale: ptBR }).replace(".", "")}
                   </p>
-                  <p
-                    className={cn(
-                      "mt-1 text-lg font-semibold tracking-tight",
-                      isToday ? "text-brand-800" : "text-ink-800",
+                  <div className="mt-1.5 flex flex-col items-center gap-1">
+                    <span
+                      className={cn(
+                        "inline-flex h-9 w-9 items-center justify-center rounded-full text-lg font-semibold tracking-tight",
+                        isToday
+                          ? "bg-brand-700 text-white shadow-[0_8px_18px_rgba(163,78,64,0.28)]"
+                          : "text-ink-800",
+                      )}
+                    >
+                      {format(day, "d")}
+                    </span>
+                    {count > 0 ? (
+                      <span
+                        className={cn(
+                          "text-[10px] font-medium",
+                          isToday ? "text-brand-700" : "text-ink-400",
+                        )}
+                      >
+                        {count} atend.
+                      </span>
+                    ) : (
+                      <span className="h-3.5" />
                     )}
-                  >
-                    {format(day, "d")}
-                  </p>
+                  </div>
                 </div>
               );
             })}
@@ -89,14 +127,21 @@ export function AgendaWeekGrid({
 
           <div
             className="grid"
-            style={{ gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))` }}
+            style={{
+              gridTemplateColumns: `${GUTTER}px repeat(${days.length}, minmax(0, 1fr))`,
+            }}
           >
-            <div className="relative border-r border-ink-100" style={{ height: gridHeight }}>
+            <div
+              className="relative border-r border-ink-100/80 bg-[#FCF8F5]/60"
+              style={{ height: gridHeight }}
+            >
               {HOURS.map((hour) => (
                 <div
                   key={hour}
-                  className="absolute right-2 -translate-y-1/2 text-[11px] font-medium text-ink-400"
-                  style={{ top: (hour - CALENDAR_START_HOUR) * CALENDAR_HOUR_HEIGHT }}
+                  className="absolute right-2.5 text-[11px] font-semibold tabular-nums text-ink-400"
+                  style={{
+                    top: (hour - CALENDAR_START_HOUR) * CALENDAR_HOUR_HEIGHT + 6,
+                  }}
                 >
                   {String(hour).padStart(2, "0")}:00
                 </div>
@@ -107,13 +152,15 @@ export function AgendaWeekGrid({
               const key = format(day, "yyyy-MM-dd");
               const dayAppointments = appointmentsByDay.get(key) ?? [];
               const isToday = isSameDay(day, today);
+              const weekend = isWeekend(day);
 
               return (
                 <div
                   key={key}
                   className={cn(
-                    "relative border-r border-ink-100 last:border-r-0",
-                    isToday && "bg-brand-50/40",
+                    "relative border-r border-ink-100/80 last:border-r-0",
+                    isToday && "bg-brand-50/35",
+                    weekend && !isToday && "bg-[#F7F0EB]/40",
                   )}
                   style={{ height: gridHeight }}
                 >
@@ -123,13 +170,24 @@ export function AgendaWeekGrid({
                       type="button"
                       aria-label={`Novo agendamento ${format(day, "dd/MM")} às ${hour}:00`}
                       onClick={() => onCreateAt(day, hour)}
-                      className="absolute inset-x-0 border-t border-ink-100/80 transition hover:bg-brand-50/50"
+                      className="absolute inset-x-0 border-t border-dashed border-ink-100/90 transition hover:bg-brand-50/60"
                       style={{
-                        top: (hour - CALENDAR_START_HOUR) * CALENDAR_HOUR_HEIGHT,
+                        top:
+                          (hour - CALENDAR_START_HOUR) * CALENDAR_HOUR_HEIGHT,
                         height: CALENDAR_HOUR_HEIGHT,
                       }}
                     />
                   ))}
+
+                  {isToday && showNowLine ? (
+                    <div
+                      className="pointer-events-none absolute inset-x-0 z-20 flex items-center"
+                      style={{ top: nowTop }}
+                    >
+                      <span className="h-2.5 w-2.5 -translate-x-1 rounded-full bg-brand-700 shadow" />
+                      <span className="h-[2px] flex-1 bg-brand-700/80" />
+                    </div>
+                  ) : null}
 
                   {dayAppointments.map((appointment) => {
                     const start = getZonedParts(appointment.starts_at);
@@ -140,6 +198,10 @@ export function AgendaWeekGrid({
                       (start.hour * 60 + start.minute);
                     const tone = APPOINTMENT_CALENDAR_TONE[appointment.status];
                     const selected = selectedId === appointment.id;
+                    const clampedTop = Math.max(
+                      0,
+                      calendarTopPx(start.hour, start.minute),
+                    );
 
                     return (
                       <button
@@ -150,12 +212,12 @@ export function AgendaWeekGrid({
                           onSelectAppointment(appointment);
                         }}
                         className={cn(
-                          "absolute inset-x-1 z-10 overflow-hidden rounded-xl border px-2 py-1.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md",
+                          "absolute inset-x-1.5 z-10 overflow-hidden rounded-xl border text-left shadow-[0_4px_14px_rgba(58,42,36,0.06)] transition hover:-translate-y-0.5 hover:shadow-md",
                           tone.card,
                           selected && "ring-2 ring-brand-600 ring-offset-1",
                         )}
                         style={{
-                          top: calendarTopPx(start.hour, start.minute),
+                          top: clampedTop,
                           height: calendarHeightPx(
                             duration ||
                               appointment.services?.duration_minutes ||
@@ -163,15 +225,24 @@ export function AgendaWeekGrid({
                           ),
                         }}
                       >
-                        <p className="truncate text-[11px] font-semibold">
-                          {String(start.hour).padStart(2, "0")}:
-                          {String(start.minute).padStart(2, "0")}
-                          {" · "}
-                          {appointment.patients?.name ?? "Paciente"}
-                        </p>
-                        <p className="mt-0.5 truncate text-[10px] opacity-80">
-                          {appointment.services?.name ?? "Serviço"}
-                        </p>
+                        <span
+                          className={cn(
+                            "absolute inset-y-0 left-0 w-1 rounded-l-xl",
+                            tone.accent,
+                          )}
+                        />
+                        <div className="space-y-0.5 py-1.5 pr-2 pl-3">
+                          <p className="truncate text-[11px] font-bold tabular-nums">
+                            {String(start.hour).padStart(2, "0")}:
+                            {String(start.minute).padStart(2, "0")}
+                          </p>
+                          <p className="truncate text-[12px] leading-tight font-semibold">
+                            {appointment.patients?.name ?? "Paciente"}
+                          </p>
+                          <p className="truncate text-[10px] leading-tight opacity-75">
+                            {appointment.services?.name ?? "Serviço"}
+                          </p>
+                        </div>
                       </button>
                     );
                   })}
@@ -182,18 +253,23 @@ export function AgendaWeekGrid({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-ink-100 px-4 py-3">
-        {CALENDAR_LEGEND.map((item) => (
-          <span
-            key={item.label}
-            className={cn(
-              "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold",
-              item.className,
-            )}
-          >
-            {item.label}
-          </span>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 bg-[#FCF8F5]/70 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {CALENDAR_LEGEND.map((item) => (
+            <span
+              key={item.label}
+              className={cn(
+                "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                item.className,
+              )}
+            >
+              {item.label}
+            </span>
+          ))}
+        </div>
+        <p className="text-[11px] text-ink-400">
+          Toque num horário vazio para agendar · linha vermelha = agora
+        </p>
       </div>
     </div>
   );
