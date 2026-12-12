@@ -10,7 +10,7 @@ export default function NovaSenhaPage() {
   return (
     <AuthSplitShell
       title="Crie uma nova senha"
-      description="Defina a senha nova. Em seguida você entra de novo na conta — o link de e-mail não deixa a sessão aberta no app."
+      description="Use uma senha forte (8+ caracteres, maiúscula, minúscula, número e símbolo). Depois entre de novo na conta."
       panelImage="/brand/capi-estetico.jpg"
       panelAlt="Capivara da Capi relaxando em procedimento estético"
     >

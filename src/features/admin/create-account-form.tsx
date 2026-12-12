@@ -6,6 +6,7 @@ import {
   createPlatformAccount,
   type AdminActionState,
 } from "@/features/admin/actions";
+import { PasswordField } from "@/features/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -36,13 +37,10 @@ export function CreateAccountForm() {
         placeholder="cliente@email.com"
         required
       />
-      <Input
+      <PasswordField
         name="password"
-        type="text"
         label="Senha inicial"
-        placeholder="Mínimo 6 caracteres"
-        minLength={6}
-        required
+        placeholder="Senha forte para a cliente"
       />
       <label className="flex min-h-11 items-center gap-3 text-sm text-ink-700">
         <input

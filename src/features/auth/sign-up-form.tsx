@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { signUp, type AuthActionState } from "@/features/auth/actions";
+import { PasswordField } from "@/features/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatPhoneDisplay } from "@/lib/utils/phone";
@@ -12,7 +13,6 @@ const initialState: AuthActionState = {};
 
 export function SignUpForm() {
   const router = useRouter();
-  const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [phone, setPhone] = useState("");
   const [state, formAction, pending] = useActionState(signUp, initialState);
@@ -61,24 +61,7 @@ export function SignUpForm() {
         autoComplete="email"
         required
       />
-      <div className="relative">
-        <Input
-          name="password"
-          type={showPassword ? "text" : "password"}
-          label="Senha"
-          placeholder="Mínimo 6 caracteres"
-          autoComplete="new-password"
-          required
-          className="pr-20"
-        />
-        <button
-          type="button"
-          onClick={() => setShowPassword((value) => !value)}
-          className="absolute right-3 bottom-3 text-sm font-semibold text-brand-800"
-        >
-          {showPassword ? "Ocultar" : "Mostrar"}
-        </button>
-      </div>
+      <PasswordField name="password" label="Senha" />
       <div className="relative">
         <Input
           name="confirmPassword"

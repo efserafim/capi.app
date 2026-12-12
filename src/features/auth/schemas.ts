@@ -1,5 +1,14 @@
 import { z } from "zod";
+import {
+  isStrongPassword,
+  STRONG_PASSWORD_ERROR,
+} from "@/lib/utils/password-strength";
 import { digitsOnly } from "@/lib/utils/phone";
+
+const strongPassword = z
+  .string()
+  .min(1, "Informe a senha")
+  .refine(isStrongPassword, STRONG_PASSWORD_ERROR);
 
 export const loginSchema = z.object({
   email: z
@@ -7,7 +16,7 @@ export const loginSchema = z.object({
     .trim()
     .min(1, "Informe o e-mail")
     .email("E-mail inválido"),
-  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
+  password: z.string().min(1, "Informe a senha"),
 });
 
 export const signUpSchema = z
@@ -39,8 +48,8 @@ export const signUpSchema = z
       .trim()
       .min(1, "Informe o e-mail")
       .email("E-mail inválido"),
-    password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
-    confirmPassword: z.string().min(6, "Confirme a senha"),
+    password: strongPassword,
+    confirmPassword: z.string().min(1, "Confirme a senha"),
     acceptTerms: z
       .union([z.literal("on"), z.literal("true"), z.boolean()])
       .refine((value) => value === true || value === "on" || value === "true", {
@@ -62,8 +71,8 @@ export const forgotPasswordSchema = z.object({
 
 export const newPasswordSchema = z
   .object({
-    password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
-    confirmPassword: z.string().min(6, "Confirme a senha"),
+    password: strongPassword,
+    confirmPassword: z.string().min(1, "Confirme a senha"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "As senhas não coincidem",

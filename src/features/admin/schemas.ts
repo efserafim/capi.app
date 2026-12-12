@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  isStrongPassword,
+  STRONG_PASSWORD_ERROR,
+} from "@/lib/utils/password-strength";
 
 export const accessStatusSchema = z.enum(["pending", "active", "blocked"]);
 
@@ -22,8 +26,8 @@ export const createAccountSchema = z.object({
     .max(120, "Nome muito longo"),
   password: z
     .string()
-    .min(6, "Senha com pelo menos 6 caracteres")
-    .max(72, "Senha muito longa"),
+    .max(72, "Senha muito longa")
+    .refine(isStrongPassword, STRONG_PASSWORD_ERROR),
   liberate: z
     .union([z.boolean(), z.string()])
     .transform((value) => value === true || value === "true" || value === "on"),
